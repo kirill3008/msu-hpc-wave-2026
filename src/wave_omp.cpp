@@ -1,6 +1,7 @@
 // Вариант 1: волновое уравнение, FP64, два временных слоя.
 #include "common.h"
 #include <algorithm>
+#include "profile.h"
 #include <cmath>
 #include <iostream>
 #include <omp.h>
@@ -53,29 +54,38 @@ Errors update_step(bool first, const Grid &d, const Field &curr, Field &prev,
 }
 
 void solve(const Options &o) {
+    auto &profile = host_profile();
+    const double setup_begin = wall_now();
     const auto c = coefficients(o);
     const double dt = c.dt;
     Grid d(o.n);
     // Для шаблона нужны соседи только текущего слоя. Старый слой перезаписывается на месте.
     Field prev(d), curr(d);
+    double mark = wall_now();
 #pragma omp parallel for schedule(static)
     for (size_t q = 0; q < curr.storage_size(); ++q) {
         prev.zero_storage_element(q);
         curr.zero_storage_element(q);
     }
+    profile.record("zero_loop", mark);
+    mark = wall_now();
     const auto sine = sine_table(o, d);
+    profile.record("sine_setup", mark);
     int threads = 1;
 #pragma omp parallel
     {
 #pragma omp single
         threads = omp_get_num_threads();
     }
+    profile.record("setup_total", setup_begin);
     const auto begin = std::chrono::steady_clock::now();
+    mark = wall_now();
 #pragma omp parallel for collapse(2) schedule(static)
     for (int i = 0; i < d.count[0]; ++i)
         for (int j = 0; j < d.count[1]; ++j)
             for (int k = 0; k < d.count[2]; ++k)
                 curr(i, j, k) = sine[0][i] * sine[1][j] * sine[2][k];
+    profile.record("initialize_loop", mark);
     double max_error = 0, final_error = 0, modal_error = 0;
     double amp_prev = 1, amp_curr = 1;
     for (int step = 1; step <= o.steps; ++step) {
@@ -83,8 +93,10 @@ void solve(const Options &o) {
         double exact_amp = std::cos(std::sqrt(c.omega2) * step * dt);
         double amp_next = step == 1 ? 1 - 0.5 * dt * dt * c.lambda
                                     : (2 - dt * dt * c.lambda) * amp_curr - amp_prev;
+        mark = wall_now();
         const Errors errors = update_step(step == 1, d, curr, prev, sine, c.invh2, factor * dt * dt,
                                           exact_amp, amp_next);
+        profile.record("update_loop", mark);
         max_error = std::max(max_error, errors.analytic);
         final_error = errors.analytic;
         modal_error = std::max(modal_error, errors.modal);
@@ -97,14 +109,19 @@ void solve(const Options &o) {
     double seconds =
         std::chrono::duration<double>(std::chrono::steady_clock::now() - begin).count();
     print_result(o, d, dt, threads, seconds, errors);
+    profile.cleanup_start = wall_now();
 }
 
 int main(int argc, char **argv) {
+    auto &profile = host_profile();
     try {
         solve(parse(argc, argv));
     } catch (const std::exception &e) {
         std::cerr << "Error: " << e.what() << '\n';
         return 1;
     }
+    profile.record("cleanup", profile.cleanup_start);
+    profile.record("program_total", profile.epoch);
+    profile.emit(0);
     return 0;
 }

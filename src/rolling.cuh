@@ -7,7 +7,7 @@
 #endif
 const int BY = 4;
 const int ROLL_THREADS = BX * BY;
-const int REDUCE_STRIDE = 4096;
+#include "warp_reduce.cuh"
 
 __global__ void rolling(const double *prev, const double *curr, double *next,
                         const double *sine, int ni, int nj, int nk, int origin,
@@ -44,27 +44,10 @@ __global__ void rolling(const double *prev, const double *curr, double *next,
             }
         }
     }
-    __shared__ double errors[ROLL_THREADS], modes[ROLL_THREADS];
-    errors[threadIdx.x] = error;
-    modes[threadIdx.x] = mode_error;
-    __syncthreads();
-    for (int s = ROLL_THREADS / 2; s; s /= 2) {
-        if (threadIdx.x < s) {
-            errors[threadIdx.x] = fmax(errors[threadIdx.x], errors[threadIdx.x + s]);
-            modes[threadIdx.x] = fmax(modes[threadIdx.x], modes[threadIdx.x + s]);
-        }
-        __syncthreads();
-    }
-    if (threadIdx.x == 0) {
-        partial[blockIdx.x] = errors[0];
-        partial[REDUCE_STRIDE + blockIdx.x] =
-            fmax(partial[REDUCE_STRIDE + blockIdx.x], errors[0]);
-        partial[2 * REDUCE_STRIDE + blockIdx.x] =
-            fmax(partial[2 * REDUCE_STRIDE + blockIdx.x], modes[0]);
-    }
+    store_errors(error, mode_error, partial);
 }
 
 int rolling_blocks(int ni, int nj, int nk) {
-    return std::min(REDUCE_STRIDE,
+    return std::min(BLOCK_LIMIT,
         ((nk + BX - 1) / BX) * ((nj + BY - 1) / BY) * ((ni + DEPTH - 1) / DEPTH));
 }

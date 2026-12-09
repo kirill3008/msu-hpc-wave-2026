@@ -1,6 +1,7 @@
 // FP64 Cartesian halo experiment. Production solver is kept unchanged.
 #include <mpi.h>
 #include "cuda_common.cuh"
+#include "gpu_profile.cuh"
 #include <algorithm>
 #include <climits>
 #include <cstring>
@@ -139,12 +140,11 @@ __global__ void face_copy(double *u, double *buf, Grid g, Faces f, bool unpack) 
 
 #include "rolling.cuh"
 
-const int STRIDE = 4096;
+const int STRIDE = REDUCE_STRIDE;
 
 __global__ void advance(const double *prev, const double *curr, double *next, const double *sine,
                         Grid g, int region, size_t work, double ax, double ay, double az,
                         double dt2, bool first, double exact, double modal, double *partial) {
-    __shared__ double e[BLOCK], m[BLOCK];
     double err = 0, mod = 0;
     for (size_t q = size_t(blockIdx.x) * blockDim.x + threadIdx.x; q < work;
          q += size_t(gridDim.x) * blockDim.x) {
@@ -160,28 +160,11 @@ __global__ void advance(const double *prev, const double *curr, double *next, co
         err = fmax(err, isfinite(value) ? fabs(value - phi * exact) : INFINITY);
         mod = fmax(mod, isfinite(value) ? fabs(value - phi * modal) : INFINITY);
     }
-    // Барьер для потоков одного CUDA-блока; здесь он нужен при совместном вычислении максимума
-    // ошибки.
-    e[threadIdx.x] = err;
-    m[threadIdx.x] = mod;
-    __syncthreads();
-    for (int s = BLOCK / 2; s; s /= 2) {
-        if (threadIdx.x < s) {
-            e[threadIdx.x] = fmax(e[threadIdx.x], e[threadIdx.x + s]);
-            m[threadIdx.x] = fmax(m[threadIdx.x], m[threadIdx.x + s]);
-        }
-        __syncthreads();
-    }
-    if (threadIdx.x == 0) {
-        partial[blockIdx.x] = e[0];
-        partial[STRIDE + blockIdx.x] = fmax(partial[STRIDE + blockIdx.x], e[0]);
-        partial[2 * STRIDE + blockIdx.x] = fmax(partial[2 * STRIDE + blockIdx.x], m[0]);
-    }
+    store_errors(err, mod, partial);
 }
 
 // Independent full-owned-domain scan detects omissions in compact shell indexing.
 __global__ void verify_field(const double *u, const double *sine, Grid g, double amp, double *out) {
-    __shared__ double e[BLOCK];
     double err = 0;
     for (size_t q = size_t(blockIdx.x) * blockDim.x + threadIdx.x; q < g.volume();
          q += size_t(gridDim.x) * blockDim.x) {
@@ -191,23 +174,21 @@ __global__ void verify_field(const double *u, const double *sine, Grid g, double
                ref = sine[g.sx + i - 1] * sine[g.sy + j - 1] * sine[g.sz + k - 1] * amp;
         err = fmax(err, isfinite(v) ? fabs(v - ref) : INFINITY);
     }
-    e[threadIdx.x] = err;
-    __syncthreads();
-    for (int s = BLOCK / 2; s; s /= 2) {
-        if (threadIdx.x < s)
-            e[threadIdx.x] = fmax(e[threadIdx.x], e[threadIdx.x + s]);
-        __syncthreads();
+    err = warp_max(err);
+    if ((threadIdx.x & 31) == 0) {
+        int q = blockIdx.x * 8 + threadIdx.x / 32;
+        out[q] = fmax(out[q], err);
     }
-    if (threadIdx.x == 0)
-        out[blockIdx.x] = fmax(out[blockIdx.x], e[0]);
 }
 
 int blocks(size_t n) {
-    return int(std::min<size_t>((n + BLOCK - 1) / BLOCK, STRIDE));
+    return int(std::min<size_t>((n + BLOCK - 1) / BLOCK, BLOCK_LIMIT));
 }
 
 void solve(const Options &o, std::string layout, std::string mode, bool verify, bool profile,
            int rank, int ranks) {
+    auto &hp_time = host_profile();
+    const double setup_begin = wall_now();
     MPI_Comm local, comm;
     MPI_OK(MPI_Comm_split_type(MPI_COMM_WORLD, MPI_COMM_TYPE_SHARED, rank, MPI_INFO_NULL, &local));
     int lr, ls, ng;
@@ -217,6 +198,7 @@ void solve(const Options &o, std::string layout, std::string mode, bool verify, 
     if (ng < ls)
         throw std::runtime_error("one GPU per rank required");
     CUDA(cudaSetDevice(lr));
+    GpuProfile gp;
     char bus[32] = {0};
     CUDA(cudaDeviceGetPCIBusId(bus, 32, lr));
     std::vector<char> buses(32 * ls);
@@ -278,34 +260,45 @@ void solve(const Options &o, std::string layout, std::string mode, bool verify, 
     double dt = o.dt > 0 ? o.dt : o.cfl / std::sqrt(sum);
     if (!std::isfinite(dt) || dt <= 0 || dt * dt * sum > 1 + 1e-14)
         throw std::runtime_error("unstable dt");
+    size_t free_bytes, total_bytes;
+    CUDA(cudaMemGetInfo(&free_bytes, &total_bytes));
     size_t cells = size_t(g.nx + 2) * (g.ny + 2) * (g.nz + 2), bytes = cells * 8;
     Buffer a(cells), b(cells), c(cells), sine(o.n), partial(6 * STRIDE), vf(STRIDE),
         send(std::max(1, f.total)), recv(std::max(1, f.total));
     Pinned hs(f.total), hr(f.total);
+    size_t event = gp.begin("zero_buffers");
     CUDA(cudaMemset(a.data, 0, bytes));
     CUDA(cudaMemset(b.data, 0, bytes));
     CUDA(cudaMemset(c.data, 0, bytes));
     CUDA(cudaMemset(partial.data, 0, 6 * STRIDE * 8));
     CUDA(cudaMemset(vf.data, 0, STRIDE * 8));
+    gp.end(event);
     std::vector<double> s(o.n, 0), hp(6 * STRIDE), hv(STRIDE);
     for (int i = 1; i < o.n - 1; ++i)
         s[i] = std::sin(pi * i / (o.n - 1));
+    event = gp.begin("sine_h2d");
     CUDA(cudaMemcpy(sine.data, s.data(), o.n * 8, cudaMemcpyHostToDevice));
+    gp.end(event);
     cudaStream_t compute, transfer;
     cudaEvent_t ready;
     CUDA(cudaStreamCreateWithFlags(&compute, cudaStreamNonBlocking));
     CUDA(cudaStreamCreateWithFlags(&transfer, cudaStreamNonBlocking));
     CUDA(cudaEventCreateWithFlags(&ready, cudaEventDisableTiming));
     CUDA(cudaDeviceSynchronize());
+    hp_time.record("setup_total", setup_begin);
     MPI_Barrier(comm);
     double begin = MPI_Wtime(), phase[4] = {0, 0, 0, 0};
     double *prev = a.data, *curr = b.data, *next = c.data, amp_prev = 1, amp_curr = 1;
+    event = gp.begin("initialize_kernel", compute);
     initialize<<<blocks(g.volume()), BLOCK, 0, compute>>>(curr, sine.data, g);
     CUDA(cudaGetLastError());
+    gp.end(event, compute);
     for (int step = 1; step <= o.steps; ++step) {
         // Ожидается завершение операций в указанном CUDA-потоке.
         double mark = profile ? MPI_Wtime() : 0;
+        double host_mark = wall_now();
         CUDA(cudaStreamSynchronize(compute));
+        hp_time.record("previous_step_wait", host_mark);
         if (profile)
             phase[0] += MPI_Wtime() - mark;
         double amp = step == 1 ? 1 - .5 * dt * dt * lambda
@@ -313,6 +306,7 @@ void solve(const Options &o, std::string layout, std::string mode, bool verify, 
                exact = std::cos(std::sqrt(omega2) * step * dt);
         auto launch = [&](int region) {
             size_t work = region == 0 ? g.volume() : region == 1 ? g.bulk() : g.volume() - g.bulk();
+            size_t ev = gp.begin(region == 2 ? "shell_kernel" : "bulk_kernel", compute);
             if (work && region != 2) {
                 int origin = region == 1 ? 2 : 1;
                 int cut = region == 1 ? 2 : 0;
@@ -329,6 +323,7 @@ void solve(const Options &o, std::string layout, std::string mode, bool verify, 
                     dt * dt, step == 1, exact, amp, partial.data + 3 * STRIDE);
             }
             CUDA(cudaGetLastError());
+            gp.end(ev, compute);
         };
         if (f.total) {
             MPI_Request req[12];
@@ -342,28 +337,40 @@ void solve(const Options &o, std::string layout, std::string mode, bool verify, 
             mark = profile ? MPI_Wtime() : 0;
             // Копирование ставится в очередь CUDA-потока. Перед использованием данных требуется
             // соответствующая синхронизация.
+            event = gp.begin("pack_kernel", transfer);
             face_copy<<<blocks(f.total), BLOCK, 0, transfer>>>(curr, send.data, g, f, false);
+            gp.end(event, transfer);
+            event = gp.begin("halo_d2h", transfer);
             CUDA(cudaGetLastError());
             CUDA(
                 cudaMemcpyAsync(hs.data, send.data, f.total * 8, cudaMemcpyDeviceToHost, transfer));
+            gp.end(event, transfer);
             if (mode == "overlap")
                 launch(1);
+            host_mark = wall_now();
             CUDA(cudaStreamSynchronize(transfer));
+            hp_time.record("send_ready_wait", host_mark);
             if (profile)
                 phase[1] += MPI_Wtime() - mark;
             mark = profile ? MPI_Wtime() : 0;
+            host_mark = wall_now();
             for (int face = 0; face < 6; ++face)
                 if (f.count[face])
                     MPI_OK(MPI_Isend(hs.data + f.offset[face], f.count[face], MPI_DOUBLE,
                                      f.peers[face], face, comm, &req[nq++]));
             // Ожидается завершение всех перечисленных неблокирующих операций.
             MPI_OK(MPI_Waitall(nq, req, MPI_STATUSES_IGNORE));
+            hp_time.record("mpi_exchange", host_mark);
             if (profile)
                 phase[2] += MPI_Wtime() - mark;
             mark = profile ? MPI_Wtime() : 0;
+            event = gp.begin("halo_h2d", transfer);
             CUDA(
                 cudaMemcpyAsync(recv.data, hr.data, f.total * 8, cudaMemcpyHostToDevice, transfer));
+            gp.end(event, transfer);
+            event = gp.begin("unpack_kernel", transfer);
             face_copy<<<blocks(f.total), BLOCK, 0, transfer>>>(curr, recv.data, g, f, true);
+            gp.end(event, transfer);
             CUDA(cudaGetLastError());
             CUDA(cudaEventRecord(ready, transfer));
             CUDA(cudaStreamWaitEvent(compute, ready, 0));
@@ -379,8 +386,10 @@ void solve(const Options &o, std::string layout, std::string mode, bool verify, 
             launch(2);
         }
         if (verify) {
+            size_t ev = gp.begin("verify_kernel", compute);
             verify_field<<<blocks(g.volume()), BLOCK, 0, compute>>>(next, sine.data, g, amp,
                                                                     vf.data);
+            gp.end(ev, compute);
             CUDA(cudaGetLastError());
         }
         amp_prev = amp_curr;
@@ -388,8 +397,13 @@ void solve(const Options &o, std::string layout, std::string mode, bool verify, 
         std::swap(prev, curr);
         std::swap(curr, next);
     }
+    double finish_mark = wall_now();
     CUDA(cudaStreamSynchronize(compute));
+    hp_time.record("final_gpu_wait", finish_mark);
+    event = gp.begin("results_d2h");
     CUDA(cudaMemcpy(hp.data(), partial.data, 6 * STRIDE * 8, cudaMemcpyDeviceToHost));
+    gp.end(event);
+    finish_mark = wall_now();
     double le[4] = {0, 0, 0, 0}, errors[4];
     for (int region = 0; region < 2; ++region)
         for (int m = 0; m < 3; ++m)
@@ -400,7 +414,10 @@ void solve(const Options &o, std::string layout, std::string mode, bool verify, 
         for (double v : hv)
             le[3] = std::max(le[3], v);
     }
+    hp_time.record("host_error_reduce", finish_mark);
+    finish_mark = wall_now();
     MPI_Allreduce(le, errors, 4, MPI_DOUBLE, MPI_MAX, comm);
+    hp_time.record("error_reduce", finish_mark);
     double elapsed = MPI_Wtime() - begin, seconds;
     MPI_Reduce(&elapsed, &seconds, 1, MPI_DOUBLE, MPI_MAX, 0, comm);
     for (double e : errors)
@@ -426,11 +443,16 @@ void solve(const Options &o, std::string layout, std::string mode, bool verify, 
                   << ",\"steps\":" << o.steps << ",\"lx\":" << o.length[0]
                   << ",\"ly\":" << o.length[1] << ",\"lz\":" << o.length[2] << ",\"dt\":" << dt
                   << ",\"time\":" << dt * o.steps << ",\"ranks\":" << ranks << ",\"gpus\":" << ranks
+                  << ",\"device_total_bytes\":" << total_bytes
+                  << ",\"device_free_before\":" << free_bytes
+                  << ",\"field_bytes_per_gpu\":" << 3 * bytes
                   << ",\"nodes\":" << nodes << ",\"layout\":\"" << layout << "\",\"mode\":\""
                   << mode << "\",\"seconds\":" << seconds << ",\"final_error\":" << errors[0]
                   << ",\"max_error\":" << errors[1] << ",\"modal_error\":" << errors[2]
                   << ",\"verification_error\":" << errors[3] << ",\"verified\":" << verify
                   << ",\"dims\":[" << dims[0] << "," << dims[1] << "," << dims[2] << "]}\n";
+    gp.emit(rank);
+    hp_time.cleanup_start = wall_now();
     CUDA(cudaEventDestroy(ready));
     CUDA(cudaStreamDestroy(compute));
     CUDA(cudaStreamDestroy(transfer));
@@ -438,13 +460,16 @@ void solve(const Options &o, std::string layout, std::string mode, bool verify, 
 }
 
 int main(int argc, char **argv) {
+    auto &hp_time = host_profile();
+    double mark = wall_now();
     MPI_Init(&argc, &argv);
+    hp_time.record("mpi_init", mark);
     int rank, ranks;
     MPI_Comm_rank(MPI_COMM_WORLD, &rank);
     MPI_Comm_size(MPI_COMM_WORLD, &ranks);
     MPI_Comm_set_errhandler(MPI_COMM_WORLD, MPI_ERRORS_RETURN);
     try {
-        std::string layout = "slab", mode = "blocking";
+        std::string layout = "block", mode = "overlap";
         bool verify = false, profile = false;
         std::vector<char *> args;
         args.push_back(argv[0]);
@@ -476,5 +501,11 @@ int main(int argc, char **argv) {
         MPI_Abort(MPI_COMM_WORLD, 1);
         return 1;
     }
+    hp_time.record("cleanup", hp_time.cleanup_start);
+    mark = wall_now();
     MPI_Finalize();
+    hp_time.record("mpi_finalize", mark);
+    hp_time.record("program_total", hp_time.epoch);
+    hp_time.emit(rank);
+    return 0;
 }

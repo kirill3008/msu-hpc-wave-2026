@@ -13,13 +13,13 @@ cpu: bin/wave_serial bin/wave_omp
 bin:
 	mkdir -p bin
 
-bin/wave_serial: src/wave_serial.cpp src/common.cc src/common.h | bin
-	$(CXX) $(CXXFLAGS) $(ARCH_FLAGS) -fopenmp-simd $(filter %.cpp %.cc,$^) $(LDLIBS) -o $@
+bin/wave_serial: src/wave_serial.cpp src/common.cc src/common.h src/profile.h | bin
+	$(CXX) $(CXXFLAGS) $(ARCH_FLAGS) $(filter %.cpp %.cc,$^) $(LDLIBS) -o $@
 
-bin/wave_omp: src/wave_omp.cpp src/common.cc src/common.h | bin
+bin/wave_omp: src/wave_omp.cpp src/common.cc src/common.h src/profile.h | bin
 	$(CXX) $(CXXFLAGS) $(ARCH_FLAGS) -fopenmp $(filter %.cpp %.cc,$^) $(LDLIBS) -o $@
 
-MPI_COMMON = src/common.cc src/common.h src/mpi_common.cc src/mpi_common.h
+MPI_COMMON = src/common.cc src/common.h src/mpi_common.cc src/mpi_common.h src/profile.h
 bin/wave_mpi: src/wave_mpi.cpp $(MPI_COMMON) | bin
 	$(MPICXX) $(CXXFLAGS) $(ARCH_FLAGS) $(MPI_FLAGS) -fopenmp-simd \
 		$(filter %.cpp %.cc,$^) $(LDLIBS) -o $@
@@ -61,3 +61,18 @@ bin/check_hybrid: tests/mpi_kernel.cpp tests/kernel_reference.h bin/hybrid_test.
 		$(filter %.cpp %.cc %.o,$^) $(LDLIBS) -o $@
 
 test: bin/check_serial bin/check_omp bin/check_mpi bin/check_hybrid
+
+# Required CUDA build interface; CUDA 10.2 supports both Kepler and Pascal.
+ARCH ?= sm_60
+HOST_COMP ?= mpicc
+NVCC ?= nvcc
+CUDA_FLAGS ?= -O3 -std=c++11 -lineinfo -DOMPI_SKIP_MPICXX
+
+.PHONY: cuda
+cuda: bin/wave_cuda
+
+bin/wave_cuda: src/wave_cuda.cu src/cuda_common.cuh src/rolling.cuh src/warp_reduce.cuh src/gpu_profile.cuh src/profile.h | bin
+	$(NVCC) $(CUDA_FLAGS) -arch=$(ARCH) -ccbin=$(HOST_COMP) $< -lstdc++ -lm -o $@
+
+bin/cuda_kernel_test: tests/cuda_kernel.cu src/wave_cuda.cu src/rolling.cuh src/warp_reduce.cuh src/gpu_profile.cuh src/profile.h | bin
+	$(NVCC) $(CUDA_FLAGS) -arch=$(ARCH) -ccbin=$(HOST_COMP) $< -lstdc++ -lm -o $@

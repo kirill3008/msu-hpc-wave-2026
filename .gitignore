@@ -1,0 +1,12 @@
+/bin/
+/build/
+/runtime/
+__pycache__/
+*.pyc
+*.o
+*.ptx
+*.cubin
+*.out
+*.err
+*.log
+/raw/

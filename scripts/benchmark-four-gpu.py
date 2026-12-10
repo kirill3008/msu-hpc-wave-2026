@@ -21,7 +21,7 @@ def execute(command,name,timeout=300,env=None):
 
 def prefix(p, host=None):
  command=['mpirun','--mca','pml','ucx','--bind-to','none','--map-by','ppr:2:node']
- if host is not None:command+=['--host',hosts[host]+':2']
+ if host is not None:command+=['--host','+n%d' % host]
  return command+['-np',str(p)]
 
 counter=0

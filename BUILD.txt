@@ -1,0 +1,41 @@
+Сборка и запуск
+==============
+Текущие реализации: src/. Ноябрьский CPU-снимок: reporting/historical-src/.
+Вычисления запускаются только внутри выделения планировщика.
+
+CPU (g++ и mpicxx должны быть доступны):
+  make all
+  make test
+Polus, использованная сборка GCC13 (WAVE_TOOLCHAIN_ROOT — каталог установки):
+  export WAVE_TOOLCHAIN_ROOT=/path/to/project/with/gcc13
+  bash scripts/build-polus.sh
+CUDA (на Polus CUDA 10.2 и module load OpenMPI/4.0.0):
+  make cuda ARCH=sm_60 HOST_COMP=mpicc NVCC=/usr/local/cuda-10.2/bin/nvcc
+  make -B cuda ARCH=sm_35 HOST_COMP=mpicc NVCC=/usr/local/cuda-10.2/bin/nvcc
+
+Примеры внутри выделенного узла:
+  ./bin/wave_serial --n 864 --steps 15
+  OMP_NUM_THREADS=20 OMP_PROC_BIND=true OMP_PLACES=cores ./bin/wave_omp --n 864 --steps 15
+  mpirun -np 20 ./bin/wave_mpi --n 864 --steps 15
+  OMP_NUM_THREADS=8 mpirun -np 20 ./bin/wave_hybrid --n 864 --steps 15
+  mpirun -np 2 ./bin/wave_cuda --n 864 --steps 15 --block-x 32 --transport host --mode overlap --verify 1
+Для 1088³: --n 1088 --steps 7 --block-x 64, не менее 2 GPU.
+Раскладку процессов/потоков итоговых измерений задаёт scripts/rank.py;
+для гибрида 20×8 требуется 20 ядер с включённым SMT8.
+
+Заявки и точные протоколы:
+  scripts/polus.lsf — большие CPU/GPU-сетки;
+  scripts/polus-four-gpu.lsf — два узла;
+  scripts/polus-cuda-polish.lsf — варианты и подтверждение;
+  scripts/polus-finalize.lsf — 30 пар для MPI_Finalize.
+Перед новой заявкой проверить ограничения узлов, пути и доступные GPU.
+Для подачи: mkdir -p raw; bsub < scripts/ИМЯ.lsf
+Исторические команды Starling/Polus: reporting/historical-scripts/.
+
+Отчёт:
+  python3 -m pip install reportlab matplotlib pygments
+  python3 reporting/report.py
+
+measurements.txt — краткий вывод времени и ошибки каждого запуска без отладки.
+results/ — исходные структурированные результаты, профили, сводки и протоколы.
+Даты/идентификаторы в этих файлах нужны для проверки происхождения данных.

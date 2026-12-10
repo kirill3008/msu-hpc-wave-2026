@@ -1,0 +1,35 @@
+{
+  "status": "PASS",
+  "matrix_complete": true,
+  "runs": 1961,
+  "max_modal_error": 1.871984033659813e-14,
+  "manifest": {
+    "final20261117-starling-10917": {
+      "build-provenance.txt": "091c0633b5f1aaac1ed9e8ad272dc6d202148de7d871661eef0516b8001c2185",
+      "environment.jsonl": "0b4fefa936f3b8ef9d08c59209dba09027a51e59542c5b6599ec24fac3a30763",
+      "source-sha256.json": "b4b20fea98a11cc9552edc21c31ab21e11130137c56ac51bc60ba23c08ef6077",
+      "COMPLETE": "8a96a7e4c0b87e686fccc61ae46d5c49d9e2a8ebed913f0bdfd26333fc043124",
+      "launcher.log": "3d0e1045dbc5d809b20df30b68c6fab5b9125700e6e8777db519758783cbeaac",
+      "runs.jsonl": "05cc9e661e42b8bf8007515ad5fef70f7edbd0c5df7c5645a962e47a3a05d250",
+      "protocol.json": "a8a6d6892800f26ca8a76d6817b7991017bacf51040e86b31f1395e6948be9fa"
+    },
+    "final20261117-polus-one-1622588": {
+      "build-provenance.txt": "83524fff2390143214d4302279ccfc2adc4f3c3be1d18e88b3da5f81e16adacc",
+      "environment.jsonl": "43415fe764ab599f8e1589ff211c3f9a889eb2074891be55902c791f3b040c0c",
+      "source-sha256.json": "e55a8d81fb9d5d391c1a99b9a1c6dd10def529108e9e1be933472e29dc304ee3",
+      "COMPLETE": "8a96a7e4c0b87e686fccc61ae46d5c49d9e2a8ebed913f0bdfd26333fc043124",
+      "launcher.log": "7e0e86e01b76cc5c9085ca6824698b96be2fa98daf9238f122cc630a8c5895f2",
+      "runs.jsonl": "74b4d17ffbb18b701671af59d0ded10e88a7535dee8cee8b94d9373adb4441d7",
+      "protocol.json": "d7caa2b3050c0dd267b98ba0cd7ccabc112fef5b01f62c8cebea8b42a74e2816"
+    },
+    "final20261117-polus-two-1622740": {
+      "build-provenance.txt": "83524fff2390143214d4302279ccfc2adc4f3c3be1d18e88b3da5f81e16adacc",
+      "environment.jsonl": "525a3e9426226b57f3abc515f93df6e03a35422d386ccecc574d8292fc41fde4",
+      "source-sha256.json": "e55a8d81fb9d5d391c1a99b9a1c6dd10def529108e9e1be933472e29dc304ee3",
+      "COMPLETE": "8a96a7e4c0b87e686fccc61ae46d5c49d9e2a8ebed913f0bdfd26333fc043124",
+      "launcher.log": "78dfd250d2b42040da53cad4999116b4ae28284b65d3b7535580f80a559c1b24",
+      "runs.jsonl": "3b73ffa7c46409255446408b64b98d92fe4598d341d42b9b33fe16fcacb9c2c8",
+      "protocol.json": "d2529028a87e85bda555ac78bb20506b93f42014e4eeb521a4cf563f8b84493e"
+    }
+  }
+}

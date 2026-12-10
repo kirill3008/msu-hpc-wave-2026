@@ -1,0 +1,16 @@
+#!/bin/bash
+#BSUB -J wave_final_one
+#BSUB -q normal
+#BSUB -n 20
+#BSUB -R "span[ptile=20]"
+#BSUB -m "polus-c2-ib.bmc.hpc.cs.msu.ru polus-c3-ib.bmc.hpc.cs.msu.ru polus-c4-ib.bmc.hpc.cs.msu.ru"
+#BSUB -x
+#BSUB -W 00:45
+#BSUB -o results/final20261117-polus-one-%J.out
+#BSUB -e results/final20261117-polus-one-%J.err
+set -euo pipefail
+cd "${LS_SUBCWD:?}"
+module load OpenMPI/4.0.0
+module load Anaconda3/2022.10
+export LD_LIBRARY_PATH=/usr/local/cuda-10.2/lib64:${LD_LIBRARY_PATH:-}
+python3 experiments/final-20261117/benchmark.py polus one "results/final20261117-polus-one-${LSB_JOBID}"

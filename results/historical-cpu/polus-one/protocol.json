@@ -1,0 +1,185 @@
+{
+  "cluster": "polus",
+  "stage": "one",
+  "hosts": [
+    "polus-c2-ib.bmc.hpc.cs.msu.ru"
+  ],
+  "cores_per_node": 20,
+  "configs": [
+    {
+      "backend": "serial",
+      "ranks": 1,
+      "threads": 1,
+      "nodes": 1,
+      "exchange": "none",
+      "auxiliary": false
+    },
+    {
+      "backend": "omp",
+      "ranks": 1,
+      "threads": 1,
+      "nodes": 1,
+      "exchange": "none",
+      "auxiliary": false
+    },
+    {
+      "backend": "omp",
+      "ranks": 1,
+      "threads": 4,
+      "nodes": 1,
+      "exchange": "none",
+      "auxiliary": false
+    },
+    {
+      "backend": "omp",
+      "ranks": 1,
+      "threads": 8,
+      "nodes": 1,
+      "exchange": "none",
+      "auxiliary": false
+    },
+    {
+      "backend": "omp",
+      "ranks": 1,
+      "threads": 16,
+      "nodes": 1,
+      "exchange": "none",
+      "auxiliary": false
+    },
+    {
+      "backend": "omp",
+      "ranks": 1,
+      "threads": 20,
+      "nodes": 1,
+      "exchange": "none",
+      "auxiliary": false
+    },
+    {
+      "backend": "omp",
+      "ranks": 1,
+      "threads": 32,
+      "nodes": 1,
+      "exchange": "none",
+      "auxiliary": false
+    },
+    {
+      "backend": "omp",
+      "ranks": 1,
+      "threads": 40,
+      "nodes": 1,
+      "exchange": "none",
+      "auxiliary": false
+    },
+    {
+      "backend": "mpi",
+      "ranks": 1,
+      "threads": 1,
+      "nodes": 1,
+      "exchange": "packed",
+      "auxiliary": false
+    },
+    {
+      "backend": "mpi",
+      "ranks": 4,
+      "threads": 1,
+      "nodes": 1,
+      "exchange": "packed",
+      "auxiliary": false
+    },
+    {
+      "backend": "mpi",
+      "ranks": 8,
+      "threads": 1,
+      "nodes": 1,
+      "exchange": "packed",
+      "auxiliary": false
+    },
+    {
+      "backend": "mpi",
+      "ranks": 16,
+      "threads": 1,
+      "nodes": 1,
+      "exchange": "packed",
+      "auxiliary": false
+    },
+    {
+      "backend": "mpi",
+      "ranks": 20,
+      "threads": 1,
+      "nodes": 1,
+      "exchange": "packed",
+      "auxiliary": false
+    },
+    {
+      "backend": "hybrid",
+      "ranks": 1,
+      "threads": 1,
+      "nodes": 1,
+      "exchange": "derived",
+      "auxiliary": false
+    },
+    {
+      "backend": "hybrid",
+      "ranks": 1,
+      "threads": 4,
+      "nodes": 1,
+      "exchange": "derived",
+      "auxiliary": false
+    },
+    {
+      "backend": "hybrid",
+      "ranks": 2,
+      "threads": 4,
+      "nodes": 1,
+      "exchange": "derived",
+      "auxiliary": false
+    },
+    {
+      "backend": "hybrid",
+      "ranks": 4,
+      "threads": 4,
+      "nodes": 1,
+      "exchange": "derived",
+      "auxiliary": false
+    },
+    {
+      "backend": "hybrid",
+      "ranks": 2,
+      "threads": 10,
+      "nodes": 1,
+      "exchange": "derived",
+      "auxiliary": false
+    },
+    {
+      "backend": "cuda",
+      "ranks": 1,
+      "threads": 1,
+      "nodes": 1,
+      "exchange": "none",
+      "auxiliary": false
+    },
+    {
+      "backend": "cuda",
+      "ranks": 2,
+      "threads": 1,
+      "nodes": 1,
+      "exchange": "none",
+      "auxiliary": false
+    }
+  ],
+  "grids": [
+    128,
+    256,
+    512
+  ],
+  "lengths": [
+    1,
+    3.141592653589793
+  ],
+  "steps": 20,
+  "rounds": 5,
+  "warmups": 1,
+  "seed": 20261117,
+  "baseline": "same backend 1 rank / 1 thread, same allocation and n/L",
+  "job": "1622588"
+}

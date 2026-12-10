@@ -1,0 +1,218 @@
+{
+  "cluster": "starling",
+  "stage": "all",
+  "hosts": [
+    "pg4",
+    "pg5"
+  ],
+  "cores_per_node": 48,
+  "configs": [
+    {
+      "backend": "serial",
+      "ranks": 1,
+      "threads": 1,
+      "nodes": 1,
+      "exchange": "none",
+      "auxiliary": false
+    },
+    {
+      "backend": "omp",
+      "ranks": 1,
+      "threads": 1,
+      "nodes": 1,
+      "exchange": "none",
+      "auxiliary": false
+    },
+    {
+      "backend": "omp",
+      "ranks": 1,
+      "threads": 4,
+      "nodes": 1,
+      "exchange": "none",
+      "auxiliary": false
+    },
+    {
+      "backend": "omp",
+      "ranks": 1,
+      "threads": 8,
+      "nodes": 1,
+      "exchange": "none",
+      "auxiliary": false
+    },
+    {
+      "backend": "omp",
+      "ranks": 1,
+      "threads": 16,
+      "nodes": 1,
+      "exchange": "none",
+      "auxiliary": false
+    },
+    {
+      "backend": "omp",
+      "ranks": 1,
+      "threads": 32,
+      "nodes": 1,
+      "exchange": "none",
+      "auxiliary": false
+    },
+    {
+      "backend": "omp",
+      "ranks": 1,
+      "threads": 48,
+      "nodes": 1,
+      "exchange": "none",
+      "auxiliary": false
+    },
+    {
+      "backend": "omp",
+      "ranks": 1,
+      "threads": 96,
+      "nodes": 1,
+      "exchange": "none",
+      "auxiliary": false
+    },
+    {
+      "backend": "mpi",
+      "ranks": 1,
+      "threads": 1,
+      "nodes": 1,
+      "exchange": "packed",
+      "auxiliary": false
+    },
+    {
+      "backend": "mpi",
+      "ranks": 4,
+      "threads": 1,
+      "nodes": 1,
+      "exchange": "packed",
+      "auxiliary": false
+    },
+    {
+      "backend": "mpi",
+      "ranks": 8,
+      "threads": 1,
+      "nodes": 1,
+      "exchange": "packed",
+      "auxiliary": false
+    },
+    {
+      "backend": "mpi",
+      "ranks": 16,
+      "threads": 1,
+      "nodes": 1,
+      "exchange": "packed",
+      "auxiliary": false
+    },
+    {
+      "backend": "mpi",
+      "ranks": 32,
+      "threads": 1,
+      "nodes": 1,
+      "exchange": "packed",
+      "auxiliary": false
+    },
+    {
+      "backend": "mpi",
+      "ranks": 48,
+      "threads": 1,
+      "nodes": 1,
+      "exchange": "packed",
+      "auxiliary": false
+    },
+    {
+      "backend": "mpi",
+      "ranks": 96,
+      "threads": 1,
+      "nodes": 2,
+      "exchange": "packed",
+      "auxiliary": false
+    },
+    {
+      "backend": "hybrid",
+      "ranks": 1,
+      "threads": 1,
+      "nodes": 1,
+      "exchange": "derived",
+      "auxiliary": false
+    },
+    {
+      "backend": "hybrid",
+      "ranks": 1,
+      "threads": 4,
+      "nodes": 1,
+      "exchange": "derived",
+      "auxiliary": false
+    },
+    {
+      "backend": "hybrid",
+      "ranks": 2,
+      "threads": 4,
+      "nodes": 1,
+      "exchange": "derived",
+      "auxiliary": false
+    },
+    {
+      "backend": "hybrid",
+      "ranks": 4,
+      "threads": 4,
+      "nodes": 1,
+      "exchange": "derived",
+      "auxiliary": false
+    },
+    {
+      "backend": "hybrid",
+      "ranks": 8,
+      "threads": 4,
+      "nodes": 1,
+      "exchange": "packed",
+      "auxiliary": false
+    },
+    {
+      "backend": "hybrid",
+      "ranks": 2,
+      "threads": 24,
+      "nodes": 1,
+      "exchange": "derived",
+      "auxiliary": false
+    },
+    {
+      "backend": "hybrid",
+      "ranks": 4,
+      "threads": 12,
+      "nodes": 1,
+      "exchange": "derived",
+      "auxiliary": false
+    },
+    {
+      "backend": "hybrid",
+      "ranks": 8,
+      "threads": 6,
+      "nodes": 1,
+      "exchange": "packed",
+      "auxiliary": false
+    },
+    {
+      "backend": "hybrid",
+      "ranks": 16,
+      "threads": 6,
+      "nodes": 2,
+      "exchange": "packed",
+      "auxiliary": false
+    }
+  ],
+  "grids": [
+    128,
+    256,
+    512
+  ],
+  "lengths": [
+    1,
+    3.141592653589793
+  ],
+  "steps": 20,
+  "rounds": 5,
+  "warmups": 1,
+  "seed": 20261117,
+  "baseline": "same backend 1 rank / 1 thread, same allocation and n/L",
+  "job": "10917"
+}

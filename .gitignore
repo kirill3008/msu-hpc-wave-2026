@@ -10,3 +10,5 @@ __pycache__/
 *.err
 *.log
 /raw/
+
+/toolchains/

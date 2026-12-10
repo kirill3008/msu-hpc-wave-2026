@@ -1,0 +1,7 @@
+# Memory domain: mlx5_0
+#     Component: ib
+#             register: unlimited, cost: 180 nsec
+#           remote key: 8 bytes
+#           local memory handle is required for zcopy
+#         memory types: host (access,reg,cache)
+#

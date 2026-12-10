@@ -1,0 +1,18 @@
+#!/bin/bash
+#BSUB -J wave_local_ucx
+#BSUB -q short
+#BSUB -n 40
+#BSUB -R "span[ptile=20]"
+#BSUB -m "polus-c2-ib.bmc.hpc.cs.msu.ru polus-c3-ib.bmc.hpc.cs.msu.ru polus-c4-ib.bmc.hpc.cs.msu.ru"
+#BSUB -x
+#BSUB -gpu "num=2:mode=shared:j_exclusive=yes"
+#BSUB -W 00:15
+#BSUB -o raw/local-ucx-%J.out
+#BSUB -e raw/local-ucx-%J.err
+set -euo pipefail
+ulimit -c 0
+cd "${LS_SUBCWD:?}"
+module load OpenMPI/4.0.0
+module load Anaconda3/2022.10
+export LD_LIBRARY_PATH=/usr/local/cuda-10.2/lib64:${LD_LIBRARY_PATH:-}
+python3 scripts/benchmark-local-ucx.py "raw/local-ucx-${LSB_JOBID}"

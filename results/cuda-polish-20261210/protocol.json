@@ -1,0 +1,44 @@
+{
+  "rounds": 3,
+  "warmups": 1,
+  "grids": [
+    864,
+    1088
+  ],
+  "steps": {
+    "864": 15,
+    "1088": 7
+  },
+  "variants": [
+    "baseline",
+    "b32d16",
+    "b32d32",
+    "b32d64",
+    "b64d16",
+    "b64d32",
+    "b64d64"
+  ],
+  "groups": [
+    [
+      864,
+      1
+    ],
+    [
+      864,
+      2
+    ],
+    [
+      864,
+      4
+    ],
+    [
+      1088,
+      2
+    ],
+    [
+      1088,
+      4
+    ]
+  ],
+  "notes": "Identical binary/source variants in randomized paired rounds. Detailed profiling is retained for report configurations."
+}

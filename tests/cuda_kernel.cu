@@ -28,7 +28,7 @@ int main() {
                     CUDA(cudaMemset(dn.data, 0, cells * 8));
                     CUDA(cudaMemset(partial.data, 0, 6 * STRIDE * 8));
                     int origin = split ? 2 : 1, cut = split ? 2 : 0;
-                    rolling<<<rolling_blocks(g.nx - cut, g.ny - cut, g.nz - cut),
+                    rolling<BX><<<rolling_blocks(g.nx - cut, g.ny - cut, g.nz - cut),
                               ROLL_THREADS>>>(
                         dp.data, dc.data, dn.data, ds.data, g.nx - cut, g.ny - cut,
                         g.nz - cut, origin, g.nz + 2, size_t(g.ny + 2) * (g.nz + 2),

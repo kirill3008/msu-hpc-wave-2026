@@ -1,0 +1,9 @@
+{
+  "experiment_runs": 278,
+  "release_runs": 29,
+  "numerical_checks": "passed",
+  "independent_field_test": "passed",
+  "independent_reduction_test": "passed",
+  "cuda_memcheck_errors": 0,
+  "detailed_profiles_retained": true
+}

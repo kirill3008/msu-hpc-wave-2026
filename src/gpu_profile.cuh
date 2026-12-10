@@ -1,5 +1,6 @@
 #pragma once
 #include "profile.h"
+#include <utility>
 
 struct GpuInterval {
     std::string name;
@@ -14,7 +15,7 @@ struct GpuProfile {
 
     explicit GpuProfile(int steps) {
         const char *setting = std::getenv("WAVE_GPU_EVENTS");
-        const std::string mode = setting ? setting : "dynamic";
+        const std::string mode = setting ? setting : "prealloc";
         if (mode != "dynamic" && mode != "prealloc" && mode != "off")
             throw std::runtime_error("WAVE_GPU_EVENTS must be dynamic, prealloc or off");
         enabled = mode != "off";

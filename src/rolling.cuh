@@ -3,23 +3,24 @@
 #define BX 64
 #endif
 #ifndef DEPTH
-#define DEPTH 32
+#define DEPTH 64
 #endif
 const int BY = 4;
 const int ROLL_THREADS = BX * BY;
 #include "warp_reduce.cuh"
 
+template <int TileX = BX>
 __global__ void rolling(const double *prev, const double *curr, double *next,
                         const double *sine, int ni, int nj, int nk, int origin,
                         int pitch, size_t plane, int sx, int sy, int sz,
                         double ax, double ay, double az, double dt2, bool first,
                         double exact, double modal, double *partial) {
     double error = 0, mode_error = 0;
-    const int tx = threadIdx.x % BX, ty = threadIdx.x / BX;
-    const int tiles_k = (nk + BX - 1) / BX, tiles_j = (nj + BY - 1) / BY;
+    const int tx = threadIdx.x % TileX, ty = threadIdx.x / TileX;
+    const int tiles_k = (nk + TileX - 1) / TileX, tiles_j = (nj + BY - 1) / BY;
     const int count = tiles_k * tiles_j * ((ni + DEPTH - 1) / DEPTH);
     for (int tile = blockIdx.x; tile < count; tile += gridDim.x) {
-        const int k = origin + (tile % tiles_k) * BX + tx;
+        const int k = origin + (tile % tiles_k) * TileX + tx;
         const int j = origin + ((tile / tiles_k) % tiles_j) * BY + ty;
         const int start = origin + (tile / (tiles_k * tiles_j)) * DEPTH;
         const int end = min(origin + ni, start + DEPTH);
@@ -47,7 +48,7 @@ __global__ void rolling(const double *prev, const double *curr, double *next,
     store_errors(error, mode_error, partial);
 }
 
-int rolling_blocks(int ni, int nj, int nk) {
+int rolling_blocks(int ni, int nj, int nk, int tile_x = BX) {
     return std::min(BLOCK_LIMIT,
-        ((nk + BX - 1) / BX) * ((nj + BY - 1) / BY) * ((ni + DEPTH - 1) / DEPTH));
+        ((nk + tile_x - 1) / tile_x) * ((nj + BY - 1) / BY) * ((ni + DEPTH - 1) / DEPTH));
 }

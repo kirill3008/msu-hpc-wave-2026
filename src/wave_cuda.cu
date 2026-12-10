@@ -185,6 +185,7 @@ int blocks(size_t n) {
     return int(std::min<size_t>((n + BLOCK - 1) / BLOCK, BLOCK_LIMIT));
 }
 
+template <int BlockX>
 void solve(const Options &o, std::string layout, std::string mode, bool device_mpi,
            bool verify, bool profile, bool device_reduce,
            int rank, int ranks) {
@@ -316,7 +317,7 @@ void solve(const Options &o, std::string layout, std::string mode, bool device_m
                 int origin = region == 1 ? 2 : 1;
                 int cut = region == 1 ? 2 : 0;
                 int ni = g.nx - cut, nj = g.ny - cut, nk = g.nz - cut;
-                rolling<<<rolling_blocks(ni, nj, nk), ROLL_THREADS, 0, compute>>>(
+                rolling<BlockX><<<rolling_blocks(ni, nj, nk, BlockX), BlockX * BY, 0, compute>>>(
                     prev, curr, next, sine.data, ni, nj, nk, origin,
                     g.nz + 2, size_t(g.ny + 2) * (g.nz + 2),
                     g.sx - 1, g.sy - 1, g.sz - 1, inv[0], inv[1], inv[2], dt * dt,
@@ -466,6 +467,7 @@ void solve(const Options &o, std::string layout, std::string mode, bool device_m
                   << ",\"steps\":" << o.steps << ",\"lx\":" << o.length[0]
                   << ",\"ly\":" << o.length[1] << ",\"lz\":" << o.length[2] << ",\"dt\":" << dt
                   << ",\"time\":" << dt * o.steps << ",\"ranks\":" << ranks << ",\"gpus\":" << ranks
+                  << ",\"block_x\":" << BlockX << ",\"depth\":" << DEPTH
                   << ",\"device_total_bytes\":" << total_bytes
                   << ",\"device_free_before\":" << free_bytes
                   << ",\"field_bytes_per_gpu\":" << 3 * bytes
@@ -494,14 +496,16 @@ int main(int argc, char **argv) {
     MPI_Comm_size(MPI_COMM_WORLD, &ranks);
     MPI_Comm_set_errhandler(MPI_COMM_WORLD, MPI_ERRORS_RETURN);
     try {
-        std::string layout = "block", mode = "overlap", transport = "host", reduction = "host";
+        std::string layout = "block", mode = "overlap", transport = "host", reduction = "device";
+        int block_x = BX;
         bool verify = false, profile = false;
         std::vector<char *> args;
         args.push_back(argv[0]);
         for (int i = 1; i < argc; ++i) {
             std::string key = argv[i];
             if (key == "--layout" || key == "--mode" || key == "--verify" ||
-                key == "--profile" || key == "--transport" || key == "--reduce") {
+                key == "--profile" || key == "--transport" || key == "--reduce" ||
+                key == "--block-x") {
                 if (++i == argc)
                     throw std::runtime_error("missing argument");
                 std::string val = argv[i];
@@ -513,6 +517,8 @@ int main(int argc, char **argv) {
                     transport = val;
                 else if (key == "--reduce")
                     reduction = val;
+                else if (key == "--block-x")
+                    block_x = std::stoi(val);
                 else if (key == "--verify")
                     verify = val == "1";
                 else
@@ -529,7 +535,14 @@ int main(int argc, char **argv) {
         if (reduction != "host" && reduction != "device")
             throw std::runtime_error("reduce must be host or device");
         Options o = parse(args.size(), args.data());
-        solve(o, layout, mode, transport == "device", verify, profile, reduction == "device", rank, ranks);
+        if (block_x == 32)
+            solve<32>(o, layout, mode, transport == "device", verify, profile,
+                      reduction == "device", rank, ranks);
+        else if (block_x == 64)
+            solve<64>(o, layout, mode, transport == "device", verify, profile,
+                      reduction == "device", rank, ranks);
+        else
+            throw std::runtime_error("block-x must be 32 or 64");
     } catch (const std::exception &e) {
         std::cerr << "rank " << rank << ": " << e.what() << '\n';
         MPI_Abort(MPI_COMM_WORLD, 1);

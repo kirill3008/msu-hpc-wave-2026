@@ -1,0 +1,52 @@
+{
+  "grids": [
+    864,
+    1088
+  ],
+  "steps": {
+    "864": 15,
+    "1088": 7
+  },
+  "rounds": 3,
+  "warmups": 1,
+  "passed": [
+    {
+      "p": 2,
+      "engine": "ucx",
+      "transport": "host",
+      "host": 0
+    },
+    {
+      "p": 2,
+      "engine": "ob1",
+      "transport": "host",
+      "host": 0
+    },
+    {
+      "p": 2,
+      "engine": "ob1",
+      "transport": "device",
+      "host": 0
+    },
+    {
+      "p": 4,
+      "engine": "ucx",
+      "transport": "host",
+      "host": null
+    },
+    {
+      "p": 4,
+      "engine": "ob1",
+      "transport": "host",
+      "host": null
+    },
+    {
+      "p": 4,
+      "engine": "ob1",
+      "transport": "device",
+      "host": null
+    }
+  ],
+  "failures": [],
+  "notes": "CUDA-aware device buffers are not proof of GPUDirect RDMA. ob1 uses smcuda within node and TCP over ib0 between nodes. UCX/device was rejected by earlier capability probes."
+}

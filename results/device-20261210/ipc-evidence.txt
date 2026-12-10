@@ -1,0 +1,2 @@
+Analyzed CUDA IPC request: myrank=1, mydev=1, peerrank=0, peerdev=0 --> ACCESS=0
+Not sending CUDA IPC ACK, no P2P support

@@ -185,7 +185,8 @@ int blocks(size_t n) {
     return int(std::min<size_t>((n + BLOCK - 1) / BLOCK, BLOCK_LIMIT));
 }
 
-void solve(const Options &o, std::string layout, std::string mode, bool verify, bool profile,
+void solve(const Options &o, std::string layout, std::string mode, bool device_mpi,
+           bool verify, bool profile,
            int rank, int ranks) {
     auto &hp_time = host_profile();
     const double setup_begin = wall_now();
@@ -265,7 +266,9 @@ void solve(const Options &o, std::string layout, std::string mode, bool verify, 
     size_t cells = size_t(g.nx + 2) * (g.ny + 2) * (g.nz + 2), bytes = cells * 8;
     Buffer a(cells), b(cells), c(cells), sine(o.n), partial(6 * STRIDE), vf(STRIDE),
         send(std::max(1, f.total)), recv(std::max(1, f.total));
-    Pinned hs(f.total), hr(f.total);
+    Pinned hs(device_mpi ? 0 : f.total), hr(device_mpi ? 0 : f.total);
+    double *mpi_send = device_mpi ? send.data : hs.data;
+    double *mpi_recv = device_mpi ? recv.data : hr.data;
     size_t event = gp.begin("zero_buffers");
     CUDA(cudaMemset(a.data, 0, bytes));
     CUDA(cudaMemset(b.data, 0, bytes));
@@ -332,7 +335,7 @@ void solve(const Options &o, std::string layout, std::string mode, bool verify, 
             // использовать.
             for (int face = 0; face < 6; ++face)
                 if (f.count[face])
-                    MPI_OK(MPI_Irecv(hr.data + f.offset[face], f.count[face], MPI_DOUBLE,
+                    MPI_OK(MPI_Irecv(mpi_recv + f.offset[face], f.count[face], MPI_DOUBLE,
                                      f.peers[face], face ^ 1, comm, &req[nq++]));
             mark = profile ? MPI_Wtime() : 0;
             // Копирование ставится в очередь CUDA-потока. Перед использованием данных требуется
@@ -340,11 +343,14 @@ void solve(const Options &o, std::string layout, std::string mode, bool verify, 
             event = gp.begin("pack_kernel", transfer);
             face_copy<<<blocks(f.total), BLOCK, 0, transfer>>>(curr, send.data, g, f, false);
             gp.end(event, transfer);
-            event = gp.begin("halo_d2h", transfer);
             CUDA(cudaGetLastError());
-            CUDA(
-                cudaMemcpyAsync(hs.data, send.data, f.total * 8, cudaMemcpyDeviceToHost, transfer));
-            gp.end(event, transfer);
+            // CUDA-aware MPI получает GPU-буфер; промежуточная копия не нужна.
+            if (!device_mpi) {
+                event = gp.begin("halo_d2h", transfer);
+                CUDA(cudaMemcpyAsync(hs.data, send.data, f.total * 8,
+                                     cudaMemcpyDeviceToHost, transfer));
+                gp.end(event, transfer);
+            }
             if (mode == "overlap")
                 launch(1);
             host_mark = wall_now();
@@ -356,7 +362,7 @@ void solve(const Options &o, std::string layout, std::string mode, bool verify, 
             host_mark = wall_now();
             for (int face = 0; face < 6; ++face)
                 if (f.count[face])
-                    MPI_OK(MPI_Isend(hs.data + f.offset[face], f.count[face], MPI_DOUBLE,
+                    MPI_OK(MPI_Isend(mpi_send + f.offset[face], f.count[face], MPI_DOUBLE,
                                      f.peers[face], face, comm, &req[nq++]));
             // Ожидается завершение всех перечисленных неблокирующих операций.
             MPI_OK(MPI_Waitall(nq, req, MPI_STATUSES_IGNORE));
@@ -364,10 +370,13 @@ void solve(const Options &o, std::string layout, std::string mode, bool verify, 
             if (profile)
                 phase[2] += MPI_Wtime() - mark;
             mark = profile ? MPI_Wtime() : 0;
-            event = gp.begin("halo_h2d", transfer);
-            CUDA(
-                cudaMemcpyAsync(recv.data, hr.data, f.total * 8, cudaMemcpyHostToDevice, transfer));
-            gp.end(event, transfer);
+            // MPI_Waitall завершён до запуска ядра, читающего принятые данные.
+            if (!device_mpi) {
+                event = gp.begin("halo_h2d", transfer);
+                CUDA(cudaMemcpyAsync(recv.data, hr.data, f.total * 8,
+                                     cudaMemcpyHostToDevice, transfer));
+                gp.end(event, transfer);
+            }
             event = gp.begin("unpack_kernel", transfer);
             face_copy<<<blocks(f.total), BLOCK, 0, transfer>>>(curr, recv.data, g, f, true);
             gp.end(event, transfer);
@@ -447,7 +456,8 @@ void solve(const Options &o, std::string layout, std::string mode, bool verify, 
                   << ",\"device_free_before\":" << free_bytes
                   << ",\"field_bytes_per_gpu\":" << 3 * bytes
                   << ",\"nodes\":" << nodes << ",\"layout\":\"" << layout << "\",\"mode\":\""
-                  << mode << "\",\"seconds\":" << seconds << ",\"final_error\":" << errors[0]
+                  << mode << "\",\"transport\":\"" << (device_mpi ? "device" : "host")
+                  << "\",\"seconds\":" << seconds << ",\"final_error\":" << errors[0]
                   << ",\"max_error\":" << errors[1] << ",\"modal_error\":" << errors[2]
                   << ",\"verification_error\":" << errors[3] << ",\"verified\":" << verify
                   << ",\"dims\":[" << dims[0] << "," << dims[1] << "," << dims[2] << "]}\n";
@@ -469,13 +479,14 @@ int main(int argc, char **argv) {
     MPI_Comm_size(MPI_COMM_WORLD, &ranks);
     MPI_Comm_set_errhandler(MPI_COMM_WORLD, MPI_ERRORS_RETURN);
     try {
-        std::string layout = "block", mode = "overlap";
+        std::string layout = "block", mode = "overlap", transport = "host";
         bool verify = false, profile = false;
         std::vector<char *> args;
         args.push_back(argv[0]);
         for (int i = 1; i < argc; ++i) {
             std::string key = argv[i];
-            if (key == "--layout" || key == "--mode" || key == "--verify" || key == "--profile") {
+            if (key == "--layout" || key == "--mode" || key == "--verify" ||
+                key == "--profile" || key == "--transport") {
                 if (++i == argc)
                     throw std::runtime_error("missing argument");
                 std::string val = argv[i];
@@ -483,6 +494,8 @@ int main(int argc, char **argv) {
                     layout = val;
                 else if (key == "--mode")
                     mode = val;
+                else if (key == "--transport")
+                    transport = val;
                 else if (key == "--verify")
                     verify = val == "1";
                 else
@@ -494,8 +507,10 @@ int main(int argc, char **argv) {
             throw std::runtime_error("layout");
         if (mode != "blocking" && mode != "split" && mode != "overlap")
             throw std::runtime_error("mode");
+        if (transport != "host" && transport != "device")
+            throw std::runtime_error("transport must be host or device");
         Options o = parse(args.size(), args.data());
-        solve(o, layout, mode, verify, profile, rank, ranks);
+        solve(o, layout, mode, transport == "device", verify, profile, rank, ranks);
     } catch (const std::exception &e) {
         std::cerr << "rank " << rank << ": " << e.what() << '\n';
         MPI_Abort(MPI_COMM_WORLD, 1);

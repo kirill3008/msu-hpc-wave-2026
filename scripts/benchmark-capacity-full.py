@@ -27,7 +27,7 @@ def prefix(p):
 
 # Fail before any long solve if the allocation cannot host every required layout.
 execute(prefix(1)+['lscpu'], 'cpu-inventory')
-for p, t in [(1, 1), (1, 20), (1, 160), (20, 1), (20, 8), (2, 1)]:
+for p, t in [(1, 1), (1, 20), (1, 160), (20, 1), (20, 8), (2, 10), (2, 1)]:
  execute(prefix(p)+[sys.executable, str(ROOT/'scripts/rank.py'), str(p), str(t),
                     '/bin/true'], 'placement-%dx%d' % (p, t))
 
@@ -85,7 +85,7 @@ for arch in ['sm_35','sm_60']:
   for n in [5,19,65]:run('cuda',p,1,n,9,'check',-1,verify=True,arch=arch)
 
 # Required full-node configurations. Each individual solve is limited to five minutes.
-configs=[('serial',1,1),('omp',1,20),('omp',1,160),('mpi',20,1),('hybrid',20,8),
+configs=[('serial',1,1),('omp',1,20),('omp',1,160),('mpi',20,1),('hybrid',2,10),('hybrid',20,8),
          ('cuda',1,1),('cuda',2,1)]
 # Exercise the exact full-node launch configurations before long-grid warmups.
 for kind,p,t in configs:

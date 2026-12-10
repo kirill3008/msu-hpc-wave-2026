@@ -44,8 +44,9 @@ def main():
                       OMP_PROC_BIND='close', OMP_PLACES=','.join('{%d}' % c for c in cpus))
     directory = os.environ.get('WAVE_PROFILE_DIR')
     if directory:
-        (Path(directory) / ('placement-rank-%d.json' % rank)).write_text(
-            json.dumps(dict(rank=rank, cpus=cpus, threads=threads)))
+        global_rank = int(os.environ.get('OMPI_COMM_WORLD_RANK', str(rank)))
+        (Path(directory) / ('placement-rank-%d.json' % global_rank)).write_text(
+            json.dumps(dict(rank=global_rank, local_rank=rank, cpus=cpus, threads=threads)))
     os.execv(sys.argv[3], sys.argv[3:])
 
 

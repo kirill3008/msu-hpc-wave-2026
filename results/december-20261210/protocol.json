@@ -1,0 +1,50 @@
+{
+  "grids": [
+    864,
+    1088
+  ],
+  "rounds": 3,
+  "warmups": 1,
+  "configs": [
+    [
+      "serial",
+      1,
+      1
+    ],
+    [
+      "omp",
+      1,
+      20
+    ],
+    [
+      "omp",
+      1,
+      160
+    ],
+    [
+      "mpi",
+      20,
+      1
+    ],
+    [
+      "hybrid",
+      20,
+      8
+    ],
+    [
+      "cuda",
+      1,
+      1
+    ],
+    [
+      "cuda",
+      2,
+      1
+    ]
+  ],
+  "steps": {
+    "864": 15,
+    "1088": 7
+  },
+  "notes": "1088 is a two-GPU capacity test: 1 GPU is omitted due to memory capacity. Speedup baseline is separately compiled serial without OpenMP or MPI. program_seconds includes setup/cleanup/MPI; seconds is solution wall time."
+}

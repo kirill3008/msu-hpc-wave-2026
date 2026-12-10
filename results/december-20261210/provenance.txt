@@ -1,0 +1,31 @@
+powerpc64le-conda-linux-gnu-g++ (conda-forge gcc 13.4.0-20) 13.4.0
+Copyright (C) 2023 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+nvcc: NVIDIA (R) Cuda compiler driver
+Copyright (c) 2005-2019 NVIDIA Corporation
+Built on Thu_Oct_24_17:58:26_PDT_2019
+Cuda compilation tools, release 10.2, V10.2.89
+35d88b0062576f09636681275dddb6163e27a1ba5641996a7d8e9e13ff811cc5  src/common.cc
+f827f618f16154475437d89b3b07e3fbcb2cf3426298ea707079eeeeeb7f966e  src/common.h
+a3dadf17ee1f6e3bb9fc1628044b873efe00a690f4857c37bc878fa635d9b748  src/cuda_common.cuh
+8149dfc3b86bd98407b48e5f1b95914e74c6abbb533770c3a605ea99e4a0c479  src/gpu_profile.cuh
+f680d06eae65fd7a0d6a7b90c14d31e2a1adf068ef16c624c6b94a1a56a7d674  src/mpi_common.cc
+182cebe804b8ff915b1860a63347ba7f2b86e21d6a420158e5a2d2c69d755ed8  src/mpi_common.h
+c2aa88b71ac442bd1db05a87b22c7d38dacf2704e0faa4c4a3472617e1caafea  src/profile.h
+fb9868c650e3c0d9b776ee9fdacda70bd7500e35c31a601cfbc4d00408511497  src/rolling.cuh
+6f340eefeb8923ae94bd6b3a2665e34aa2c316559f8e789f79a1e6318f554066  src/warp_reduce.cuh
+92e62362829b2d77dd57d782b43e3e60b7ede88254d9cfd4007db0546a6dc8cd  src/wave_cuda.cu
+f78ffbe9f8c7d6d75548b1ce353bec00bbaba01dcc7816eaf1def2cefd6dfd0a  src/wave_hybrid.cpp
+18a47c0ada4a437d90a8eaa30febebcdfeb36963b3ca9352a0c52e611978acb0  src/wave_mpi.cpp
+0058613bb9fb8bb7f2c9e91a38b9a35f5b1c2bed0649a1d92e1ffa44c5025ab0  src/wave_omp.cpp
+79a07b5449641fa4a78454ec82c6d71a5c393efc0d5b60b4fe896d94aa304c6b  src/wave_serial.cpp
+3c9d75dbb74153761717ce7ca9f12015febac74dcb756233e97e695f70269d92  bin/cuda_kernel_test
+ff2c0abd37d4b1364e1b7f81f863c8d20ea016b44e2c788a256936e164174133  bin/wave_cuda
+a49f44737b10a69cdfd355dd30f59e15c931409e471bc6f518af2d755691f7a4  bin/wave_cuda_sm_35
+ff2c0abd37d4b1364e1b7f81f863c8d20ea016b44e2c788a256936e164174133  bin/wave_cuda_sm_60
+98fb456c3cba5059e0601f26129050a4308d864803eb4ebaf5d49d2accd2a82d  bin/wave_hybrid
+d4b4c72393f6469e67dca388f84928a78f171561efd3d04109dec11ef6cb578f  bin/wave_mpi
+80430c1abb6071dd0955ca4bf84ce9cdb01a076ce4ca5378edf75b1754009583  bin/wave_omp
+ebc3ae077e0b1b1ad851d3e53822b11b324696664f301207371f1580a9db068f  bin/wave_serial

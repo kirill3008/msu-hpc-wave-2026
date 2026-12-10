@@ -1,0 +1,17 @@
+{
+  "records": 86,
+  "measured_records": 39,
+  "configurations": 13,
+  "repeats": 3,
+  "cuda_memcheck_errors": 0,
+  "all_placements_disjoint": true,
+  "max_modal_error": 8.489253054688883e-15,
+  "hashes": {
+    "provenance.txt": "2f8186c904fb8f98869e8b5fb0b58b5ea28fae61fea0d2c909e31bd7d675d504",
+    "COMPLETE": "0cd9d81f664b403d53ae26e34cf77e70e6822954422f662d4a296e182780f02d",
+    "placements.json": "ae502a5721c7800c7d056476d2737996ea7609c61d0e3db8177afd4c0cd7c600",
+    "runs.jsonl": "5928575f39b83e9e6d8daa6ebca0a4b087bdbc334f914ff57dd10b547e19eafb",
+    "protocol.json": "f4afc8a918e3a7a92444467e74531266fa81d9d68d61f8736f721ad4ade03b6a",
+    "summary.json": "8c8eef5f0366cc7fb10b5e548a7e1ded7825bb08959f7d00e50389b57a5ee113"
+  }
+}

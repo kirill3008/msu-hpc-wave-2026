@@ -22,6 +22,11 @@ def execute(command,name,timeout=300,env=None):
 def prefix(p):
  return ['mpirun','--mca','pml','ucx','--bind-to','none','--map-by','ppr:%d:node'%p,'-np',str(p)]
 
+# Preserve the scheduler's device mask. Log only diagnostic environment variables.
+diagnostic = "import os,socket,json; print(json.dumps(dict(host=socket.gethostname(), " \
+    "environment={k:v for k,v in os.environ.items() if k.startswith(('CUDA_', 'LSB_GPU', " \
+    "'NVIDIA_')) or k == 'LD_LIBRARY_PATH'})))"
+execute(prefix(1)+[sys.executable, '-c', diagnostic], 'gpu-environment')
 execute(prefix(1)+['nvidia-smi','-q'],'gpu-inventory')
 execute(prefix(1)+[str(ROOT/'bin/cuda_kernel_test')],'cuda-independent')
 stdout,stderr=execute(prefix(1)+['/usr/local/cuda-10.2/bin/cuda-memcheck',

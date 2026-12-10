@@ -1,0 +1,58 @@
+[
+  {
+    "n": 1000,
+    "block_x": 32,
+    "gpus": 2,
+    "steps": 18,
+    "samples": 10,
+    "seconds": 0.6725971435,
+    "program_seconds": 1.2488447055220604,
+    "launcher_seconds": 1.5257056886330247,
+    "minimum": 0.671665658,
+    "maximum": 0.672826516,
+    "max_error": 2.475220124832099e-10,
+    "modal_error": 5.234513207723938e-15
+  },
+  {
+    "n": 1000,
+    "block_x": 64,
+    "gpus": 2,
+    "steps": 18,
+    "samples": 10,
+    "seconds": 0.6577656945,
+    "program_seconds": 1.3094934849068522,
+    "launcher_seconds": 1.5481193140149117,
+    "minimum": 0.6573582259999999,
+    "maximum": 0.658105582,
+    "max_error": 2.475220124832099e-10,
+    "modal_error": 5.234513207723938e-15
+  },
+  {
+    "n": 1001,
+    "block_x": 32,
+    "gpus": 2,
+    "steps": 18,
+    "samples": 10,
+    "seconds": 0.6696158935000001,
+    "program_seconds": 1.349281718954444,
+    "launcher_seconds": 1.5894842268899083,
+    "minimum": 0.668573723,
+    "maximum": 0.670002129,
+    "max_error": 2.4653346031300316e-10,
+    "modal_error": 1.4046358869498433e-14
+  },
+  {
+    "n": 1001,
+    "block_x": 64,
+    "gpus": 2,
+    "steps": 18,
+    "samples": 10,
+    "seconds": 0.6602613625,
+    "program_seconds": 1.3308169841766357,
+    "launcher_seconds": 1.569357962347567,
+    "minimum": 0.65980819,
+    "maximum": 0.660570755,
+    "max_error": 2.4653346031300316e-10,
+    "modal_error": 1.4046358869498433e-14
+  }
+]

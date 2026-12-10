@@ -1,0 +1,15 @@
+{
+  "grids": [
+    1000,
+    1001
+  ],
+  "steps": 18,
+  "length": 1,
+  "gpus": 2,
+  "blocks": [
+    32,
+    64
+  ],
+  "rounds": 10,
+  "warmups": 1
+}

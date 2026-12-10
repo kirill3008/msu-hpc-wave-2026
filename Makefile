@@ -76,3 +76,6 @@ bin/wave_cuda: src/wave_cuda.cu src/cuda_common.cuh src/rolling.cuh src/warp_red
 
 bin/cuda_kernel_test: tests/cuda_kernel.cu src/wave_cuda.cu src/rolling.cuh src/warp_reduce.cuh src/gpu_profile.cuh src/profile.h | bin
 	$(NVCC) $(CUDA_FLAGS) -arch=$(ARCH) -ccbin=$(HOST_COMP) $< -lstdc++ -lm -o $@
+
+bin/cuda_reduction_test: tests/cuda_reduction.cu src/cuda_common.cuh src/warp_reduce.cuh | bin
+	$(NVCC) $(CUDA_FLAGS) -arch=$(ARCH) -ccbin=$(HOST_COMP) $< -lstdc++ -lm -o $@

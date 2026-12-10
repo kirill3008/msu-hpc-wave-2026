@@ -186,7 +186,7 @@ int blocks(size_t n) {
 }
 
 void solve(const Options &o, std::string layout, std::string mode, bool device_mpi,
-           bool verify, bool profile,
+           bool verify, bool profile, bool device_reduce,
            int rank, int ranks) {
     auto &hp_time = host_profile();
     const double setup_begin = wall_now();
@@ -199,7 +199,7 @@ void solve(const Options &o, std::string layout, std::string mode, bool device_m
     if (ng < ls)
         throw std::runtime_error("one GPU per rank required");
     CUDA(cudaSetDevice(lr));
-    GpuProfile gp;
+    GpuProfile gp(o.steps);
     char bus[32] = {0};
     CUDA(cudaDeviceGetPCIBusId(bus, 32, lr));
     std::vector<char> buses(32 * ls);
@@ -266,6 +266,8 @@ void solve(const Options &o, std::string layout, std::string mode, bool device_m
     size_t cells = size_t(g.nx + 2) * (g.ny + 2) * (g.nz + 2), bytes = cells * 8;
     Buffer a(cells), b(cells), c(cells), sine(o.n), partial(6 * STRIDE), vf(STRIDE),
         send(std::max(1, f.total)), recv(std::max(1, f.total));
+    Buffer reduction_scratch(device_reduce ? 3 * FINAL_WARPS : 1);
+    Buffer reduction_result(device_reduce ? 3 : 1);
     Pinned hs(device_mpi ? 0 : f.total), hr(device_mpi ? 0 : f.total);
     double *mpi_send = device_mpi ? send.data : hs.data;
     double *mpi_recv = device_mpi ? recv.data : hr.data;
@@ -409,15 +411,27 @@ void solve(const Options &o, std::string layout, std::string mode, bool device_m
     double finish_mark = wall_now();
     CUDA(cudaStreamSynchronize(compute));
     hp_time.record("final_gpu_wait", finish_mark);
-    event = gp.begin("results_d2h");
-    CUDA(cudaMemcpy(hp.data(), partial.data, 6 * STRIDE * 8, cudaMemcpyDeviceToHost));
-    gp.end(event);
-    finish_mark = wall_now();
     double le[4] = {0, 0, 0, 0}, errors[4];
-    for (int region = 0; region < 2; ++region)
-        for (int m = 0; m < 3; ++m)
-            for (int q = 0; q < STRIDE; ++q)
-                le[m] = std::max(le[m], hp[(region * 3 + m) * STRIDE + q]);
+    if (device_reduce) {
+        event = gp.begin("final_reduce_kernel");
+        reduce_partials<<<dim3(FINAL_WARPS, 3), 32>>>(partial.data, reduction_scratch.data);
+        reduce_final<<<3, 32>>>(reduction_scratch.data, reduction_result.data);
+        CUDA(cudaGetLastError());
+        gp.end(event);
+        event = gp.begin("results_d2h");
+        CUDA(cudaMemcpy(le, reduction_result.data, 3 * sizeof(double), cudaMemcpyDeviceToHost));
+        gp.end(event);
+    } else {
+        event = gp.begin("results_d2h");
+        CUDA(cudaMemcpy(hp.data(), partial.data, 6 * STRIDE * 8, cudaMemcpyDeviceToHost));
+        gp.end(event);
+    }
+    finish_mark = wall_now();
+    if (!device_reduce)
+        for (int region = 0; region < 2; ++region)
+            for (int m = 0; m < 3; ++m)
+                for (int q = 0; q < STRIDE; ++q)
+                    le[m] = std::max(le[m], hp[(region * 3 + m) * STRIDE + q]);
     if (verify) {
         CUDA(cudaMemcpy(hv.data(), vf.data, STRIDE * 8, cudaMemcpyDeviceToHost));
         for (double v : hv)
@@ -457,6 +471,7 @@ void solve(const Options &o, std::string layout, std::string mode, bool device_m
                   << ",\"field_bytes_per_gpu\":" << 3 * bytes
                   << ",\"nodes\":" << nodes << ",\"layout\":\"" << layout << "\",\"mode\":\""
                   << mode << "\",\"transport\":\"" << (device_mpi ? "device" : "host")
+                  << "\",\"reduction\":\"" << (device_reduce ? "device" : "host")
                   << "\",\"seconds\":" << seconds << ",\"final_error\":" << errors[0]
                   << ",\"max_error\":" << errors[1] << ",\"modal_error\":" << errors[2]
                   << ",\"verification_error\":" << errors[3] << ",\"verified\":" << verify
@@ -479,14 +494,14 @@ int main(int argc, char **argv) {
     MPI_Comm_size(MPI_COMM_WORLD, &ranks);
     MPI_Comm_set_errhandler(MPI_COMM_WORLD, MPI_ERRORS_RETURN);
     try {
-        std::string layout = "block", mode = "overlap", transport = "host";
+        std::string layout = "block", mode = "overlap", transport = "host", reduction = "host";
         bool verify = false, profile = false;
         std::vector<char *> args;
         args.push_back(argv[0]);
         for (int i = 1; i < argc; ++i) {
             std::string key = argv[i];
             if (key == "--layout" || key == "--mode" || key == "--verify" ||
-                key == "--profile" || key == "--transport") {
+                key == "--profile" || key == "--transport" || key == "--reduce") {
                 if (++i == argc)
                     throw std::runtime_error("missing argument");
                 std::string val = argv[i];
@@ -496,6 +511,8 @@ int main(int argc, char **argv) {
                     mode = val;
                 else if (key == "--transport")
                     transport = val;
+                else if (key == "--reduce")
+                    reduction = val;
                 else if (key == "--verify")
                     verify = val == "1";
                 else
@@ -509,8 +526,10 @@ int main(int argc, char **argv) {
             throw std::runtime_error("mode");
         if (transport != "host" && transport != "device")
             throw std::runtime_error("transport must be host or device");
+        if (reduction != "host" && reduction != "device")
+            throw std::runtime_error("reduce must be host or device");
         Options o = parse(args.size(), args.data());
-        solve(o, layout, mode, transport == "device", verify, profile, rank, ranks);
+        solve(o, layout, mode, transport == "device", verify, profile, reduction == "device", rank, ranks);
     } catch (const std::exception &e) {
         std::cerr << "rank " << rank << ": " << e.what() << '\n';
         MPI_Abort(MPI_COMM_WORLD, 1);

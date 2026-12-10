@@ -7,31 +7,56 @@ struct GpuInterval {
 };
 
 struct GpuProfile {
-    cudaEvent_t epoch;
+    cudaEvent_t epoch = nullptr;
+    std::vector<std::pair<cudaEvent_t, cudaEvent_t>> pool;
+    bool enabled = true;
     std::vector<GpuInterval> intervals;
 
-    GpuProfile() {
+    explicit GpuProfile(int steps) {
+        const char *setting = std::getenv("WAVE_GPU_EVENTS");
+        const std::string mode = setting ? setting : "dynamic";
+        if (mode != "dynamic" && mode != "prealloc" && mode != "off")
+            throw std::runtime_error("WAVE_GPU_EVENTS must be dynamic, prealloc or off");
+        enabled = mode != "off";
+        if (!enabled) return;
+        if (mode == "prealloc") {
+            // События выделяются до начала замера решения, не внутри каждого шага.
+            pool.resize(size_t(steps) * 12 + 8);
+            intervals.reserve(pool.size());
+            for (auto &events : pool) {
+                CUDA(cudaEventCreate(&events.first));
+                CUDA(cudaEventCreate(&events.second));
+            }
+        }
         CUDA(cudaEventCreate(&epoch));
         CUDA(cudaEventRecord(epoch));
         CUDA(cudaEventSynchronize(epoch));
     }
 
     size_t begin(const char *name, cudaStream_t stream = 0) {
+        if (!enabled) return 0;
         GpuInterval v;
         v.name = name;
-        CUDA(cudaEventCreate(&v.begin));
-        CUDA(cudaEventCreate(&v.end));
+        if (pool.empty()) {
+            CUDA(cudaEventCreate(&v.begin));
+            CUDA(cudaEventCreate(&v.end));
+        } else {
+            if (intervals.size() >= pool.size())
+                throw std::runtime_error("CUDA event pool exhausted");
+            v.begin = pool[intervals.size()].first;
+            v.end = pool[intervals.size()].second;
+        }
         CUDA(cudaEventRecord(v.begin, stream));
         intervals.push_back(v);
         return intervals.size() - 1;
     }
 
     void end(size_t index, cudaStream_t stream = 0) {
-        CUDA(cudaEventRecord(intervals[index].end, stream));
+        if (enabled) CUDA(cudaEventRecord(intervals[index].end, stream));
     }
 
     void emit(int rank) {
-        CUDA(cudaDeviceSynchronize());
+        if (enabled) CUDA(cudaDeviceSynchronize());
         std::ostringstream s;
         s << std::setprecision(17) << "GPU_PROFILE {\"rank\":" << rank << ",\"gpu\":[";
         for (size_t i = 0; i < intervals.size(); ++i) {
@@ -56,10 +81,17 @@ struct GpuProfile {
     }
 
     ~GpuProfile() {
-        for (auto &v : intervals) {
-            cudaEventDestroy(v.begin);
-            cudaEventDestroy(v.end);
+        if (pool.empty()) {
+            for (auto &v : intervals) {
+                cudaEventDestroy(v.begin);
+                cudaEventDestroy(v.end);
+            }
+        } else {
+            for (auto &events : pool) {
+                cudaEventDestroy(events.first);
+                cudaEventDestroy(events.second);
+            }
         }
-        cudaEventDestroy(epoch);
+        if (epoch) cudaEventDestroy(epoch);
     }
 };

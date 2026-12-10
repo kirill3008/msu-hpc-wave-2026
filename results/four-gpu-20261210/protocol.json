@@ -1,0 +1,35 @@
+{
+  "grids": [
+    864,
+    1088
+  ],
+  "steps": {
+    "864": 15,
+    "1088": 7
+  },
+  "rounds": 3,
+  "warmups": 1,
+  "configs": [
+    {
+      "gpus": 2,
+      "host_index": 0,
+      "mode": "overlap"
+    },
+    {
+      "gpus": 2,
+      "host_index": 1,
+      "mode": "overlap"
+    },
+    {
+      "gpus": 4,
+      "host_index": null,
+      "mode": "overlap"
+    },
+    {
+      "gpus": 4,
+      "host_index": null,
+      "mode": "blocking"
+    }
+  ],
+  "notes": "Two-GPU references are rerun on each allocated node. Same grids and steps as the completed single-node series. GPU masks are preserved."
+}

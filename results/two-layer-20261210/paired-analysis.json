@@ -1,0 +1,128 @@
+[
+  {
+    "n": 864,
+    "gpus": 1,
+    "block_x": 32,
+    "seconds": {
+      "paired_mean_difference": 0.027453218800000023,
+      "ci95": [
+        0.026903887100000013,
+        0.028007354900000014
+      ],
+      "two_layer_faster": 0
+    },
+    "program_seconds": {
+      "paired_mean_difference": -0.002482120506465435,
+      "ci95": [
+        -0.009699711576104164,
+        0.005631150864064694
+      ],
+      "two_layer_faster": 6
+    }
+  },
+  {
+    "n": 864,
+    "gpus": 2,
+    "block_x": 32,
+    "seconds": {
+      "paired_mean_difference": 0.0026699155000000085,
+      "ci95": [
+        0.0023606952000000125,
+        0.002987099000000015
+      ],
+      "two_layer_faster": 0
+    },
+    "program_seconds": {
+      "paired_mean_difference": -0.0843249587342143,
+      "ci95": [
+        -0.12062044721096754,
+        -0.050116592459380625
+      ],
+      "two_layer_faster": 10
+    }
+  },
+  {
+    "n": 864,
+    "gpus": 4,
+    "block_x": 32,
+    "seconds": {
+      "paired_mean_difference": 0.0003641631999999978,
+      "ci95": [
+        -0.001802104900000004,
+        0.0014978560999999945
+      ],
+      "two_layer_faster": 1
+    },
+    "program_seconds": {
+      "paired_mean_difference": -0.010656241700053215,
+      "ci95": [
+        -0.018324200809001923,
+        -0.0024630196392536165
+      ],
+      "two_layer_faster": 8
+    }
+  },
+  {
+    "n": 1000,
+    "gpus": 2,
+    "block_x": 64,
+    "seconds": {
+      "paired_mean_difference": -0.001401572299999998,
+      "ci95": [
+        -0.0020698142999999946,
+        -0.0003455378999999814
+      ],
+      "two_layer_faster": 9
+    },
+    "program_seconds": {
+      "paired_mean_difference": -0.07956437580287457,
+      "ci95": [
+        -0.12567958813160657,
+        -0.030220216140151024
+      ],
+      "two_layer_faster": 8
+    }
+  },
+  {
+    "n": 1088,
+    "gpus": 2,
+    "block_x": 64,
+    "seconds": {
+      "paired_mean_difference": -0.010761540600000003,
+      "ci95": [
+        -0.014644576400000003,
+        -0.006048568400000004
+      ],
+      "two_layer_faster": 9
+    },
+    "program_seconds": {
+      "paired_mean_difference": -0.07560102138668298,
+      "ci95": [
+        -0.12057434450834989,
+        -0.0259765163064003
+      ],
+      "two_layer_faster": 8
+    }
+  },
+  {
+    "n": 1088,
+    "gpus": 4,
+    "block_x": 64,
+    "seconds": {
+      "paired_mean_difference": -0.008898960300000003,
+      "ci95": [
+        -0.0110667871,
+        -0.006812890400000005
+      ],
+      "two_layer_faster": 10
+    },
+    "program_seconds": {
+      "paired_mean_difference": -0.03508053850382566,
+      "ci95": [
+        -0.04328805636614561,
+        -0.02591308206319809
+      ],
+      "two_layer_faster": 10
+    }
+  }
+]

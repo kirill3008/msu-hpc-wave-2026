@@ -1,0 +1,10 @@
+{
+  "rounds": 10,
+  "warmups": 1,
+  "steps": {
+    "864": 15,
+    "1000": 18,
+    "1088": 7
+  },
+  "notes": "Paired two/three layer runs, balanced AB/BA; single-GPU 1000 only two layers."
+}

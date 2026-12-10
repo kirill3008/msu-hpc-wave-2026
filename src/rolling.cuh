@@ -10,7 +10,7 @@ const int ROLL_THREADS = BX * BY;
 #include "warp_reduce.cuh"
 
 template <int TileX = BX>
-__global__ void rolling(const double *prev, const double *curr, double *next,
+__global__ void rolling(double *prev, const double *curr,
                         const double *sine, int ni, int nj, int nk, int origin,
                         int pitch, size_t plane, int sx, int sy, int sz,
                         double ax, double ay, double az, double dt2, bool first,
@@ -35,7 +35,8 @@ __global__ void rolling(const double *prev, const double *curr, double *next,
                     (curr[q - 1] - 2 * center + curr[q + 1]) * az;
                 const double value = (first ? center : 2 * center - prev[q]) +
                     (first ? .5 : 1.) * dt2 * lap;
-                next[q] = value;
+                // Только этот поток читает и перезаписывает prev[q].
+                prev[q] = value;
                 const double phi = sine[sx + i] * sj * sk;
                 error = fmax(error, isfinite(value) ? fabs(value - phi * exact) : INFINITY);
                 mode_error = fmax(mode_error,

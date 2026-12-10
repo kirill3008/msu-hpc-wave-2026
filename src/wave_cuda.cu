@@ -142,7 +142,7 @@ __global__ void face_copy(double *u, double *buf, Grid g, Faces f, bool unpack) 
 
 const int STRIDE = REDUCE_STRIDE;
 
-__global__ void advance(const double *prev, const double *curr, double *next, const double *sine,
+__global__ void advance(double *prev, const double *curr, const double *sine,
                         Grid g, int region, size_t work, double ax, double ay, double az,
                         double dt2, bool first, double exact, double modal, double *partial) {
     double err = 0, mod = 0;
@@ -155,7 +155,7 @@ __global__ void advance(const double *prev, const double *curr, double *next, co
                      (curr[p - g.nz - 2] - 2 * curr[p] + curr[p + g.nz + 2]) * ay +
                      (curr[p - 1] - 2 * curr[p] + curr[p + 1]) * az;
         double value = (first ? curr[p] : 2 * curr[p] - prev[p]) + (first ? .5 : 1.) * dt2 * lap;
-        next[p] = value;
+        prev[p] = value;
         double phi = sine[g.sx + i - 1] * sine[g.sy + j - 1] * sine[g.sz + k - 1];
         err = fmax(err, isfinite(value) ? fabs(value - phi * exact) : INFINITY);
         mod = fmax(mod, isfinite(value) ? fabs(value - phi * modal) : INFINITY);
@@ -265,7 +265,7 @@ void solve(const Options &o, std::string layout, std::string mode, bool device_m
     size_t free_bytes, total_bytes;
     CUDA(cudaMemGetInfo(&free_bytes, &total_bytes));
     size_t cells = size_t(g.nx + 2) * (g.ny + 2) * (g.nz + 2), bytes = cells * 8;
-    Buffer a(cells), b(cells), c(cells), sine(o.n), partial(6 * STRIDE), vf(STRIDE),
+    Buffer a(cells), b(cells), sine(o.n), partial(6 * STRIDE), vf(STRIDE),
         send(std::max(1, f.total)), recv(std::max(1, f.total));
     Buffer reduction_scratch(device_reduce ? 3 * FINAL_WARPS : 1);
     Buffer reduction_result(device_reduce ? 3 : 1);
@@ -275,7 +275,6 @@ void solve(const Options &o, std::string layout, std::string mode, bool device_m
     size_t event = gp.begin("zero_buffers");
     CUDA(cudaMemset(a.data, 0, bytes));
     CUDA(cudaMemset(b.data, 0, bytes));
-    CUDA(cudaMemset(c.data, 0, bytes));
     CUDA(cudaMemset(partial.data, 0, 6 * STRIDE * 8));
     CUDA(cudaMemset(vf.data, 0, STRIDE * 8));
     gp.end(event);
@@ -294,7 +293,7 @@ void solve(const Options &o, std::string layout, std::string mode, bool device_m
     hp_time.record("setup_total", setup_begin);
     MPI_Barrier(comm);
     double begin = MPI_Wtime(), phase[4] = {0, 0, 0, 0};
-    double *prev = a.data, *curr = b.data, *next = c.data, amp_prev = 1, amp_curr = 1;
+    double *prev = a.data, *curr = b.data, amp_prev = 1, amp_curr = 1;
     event = gp.begin("initialize_kernel", compute);
     initialize<<<blocks(g.volume()), BLOCK, 0, compute>>>(curr, sine.data, g);
     CUDA(cudaGetLastError());
@@ -318,14 +317,14 @@ void solve(const Options &o, std::string layout, std::string mode, bool device_m
                 int cut = region == 1 ? 2 : 0;
                 int ni = g.nx - cut, nj = g.ny - cut, nk = g.nz - cut;
                 rolling<BlockX><<<rolling_blocks(ni, nj, nk, BlockX), BlockX * BY, 0, compute>>>(
-                    prev, curr, next, sine.data, ni, nj, nk, origin,
+                    prev, curr, sine.data, ni, nj, nk, origin,
                     g.nz + 2, size_t(g.ny + 2) * (g.nz + 2),
                     g.sx - 1, g.sy - 1, g.sz - 1, inv[0], inv[1], inv[2], dt * dt,
                     step == 1, exact, amp, partial.data);
             } else if (work) {
                 // Compact boundary kernel stays unchanged; it waits for received halos.
                 advance<<<blocks(work), BLOCK, 0, compute>>>(
-                    prev, curr, next, sine.data, g, region, work, inv[0], inv[1], inv[2],
+                    prev, curr, sine.data, g, region, work, inv[0], inv[1], inv[2],
                     dt * dt, step == 1, exact, amp, partial.data + 3 * STRIDE);
             }
             CUDA(cudaGetLastError());
@@ -399,15 +398,15 @@ void solve(const Options &o, std::string layout, std::string mode, bool device_m
         }
         if (verify) {
             size_t ev = gp.begin("verify_kernel", compute);
-            verify_field<<<blocks(g.volume()), BLOCK, 0, compute>>>(next, sine.data, g, amp,
+            verify_field<<<blocks(g.volume()), BLOCK, 0, compute>>>(prev, sine.data, g, amp,
                                                                     vf.data);
             gp.end(ev, compute);
             CUDA(cudaGetLastError());
         }
         amp_prev = amp_curr;
         amp_curr = amp;
+        // Новый слой записан поверх prev. Поток compute завершится до следующего обмена.
         std::swap(prev, curr);
-        std::swap(curr, next);
     }
     double finish_mark = wall_now();
     CUDA(cudaStreamSynchronize(compute));
@@ -470,7 +469,7 @@ void solve(const Options &o, std::string layout, std::string mode, bool device_m
                   << ",\"block_x\":" << BlockX << ",\"depth\":" << DEPTH
                   << ",\"device_total_bytes\":" << total_bytes
                   << ",\"device_free_before\":" << free_bytes
-                  << ",\"field_bytes_per_gpu\":" << 3 * bytes
+                  << ",\"field_bytes_per_gpu\":" << 2 * bytes
                   << ",\"nodes\":" << nodes << ",\"layout\":\"" << layout << "\",\"mode\":\""
                   << mode << "\",\"transport\":\"" << (device_mpi ? "device" : "host")
                   << "\",\"reduction\":\"" << (device_reduce ? "device" : "host")

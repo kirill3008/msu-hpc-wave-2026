@@ -1,0 +1,25 @@
+{
+  "cases": [
+    [
+      1000,
+      1,
+      18
+    ],
+    [
+      1000,
+      2,
+      18
+    ],
+    [
+      1264,
+      2,
+      7
+    ]
+  ],
+  "block_x": 64,
+  "rounds": 7,
+  "warmups": 1,
+  "precision": "FP64",
+  "layers": 2,
+  "notes": "Capacity probes are not timing samples. GPU-only series; CPU bases require matching K."
+}

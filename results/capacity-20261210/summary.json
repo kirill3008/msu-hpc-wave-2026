@@ -1,0 +1,32 @@
+[
+  {
+    "n": 1000,
+    "gpus": 1,
+    "steps": 18,
+    "samples": 7,
+    "seconds": 1.317822514,
+    "program_seconds": 1.8230511210858822,
+    "max_error": 2.475220124832099e-10,
+    "field_bytes_per_gpu": 16000000000
+  },
+  {
+    "n": 1000,
+    "gpus": 2,
+    "steps": 18,
+    "samples": 7,
+    "seconds": 0.65555875,
+    "program_seconds": 1.2406591158360243,
+    "max_error": 2.475220124832099e-10,
+    "field_bytes_per_gpu": 8016000000
+  },
+  {
+    "n": 1264,
+    "gpus": 2,
+    "steps": 7,
+    "samples": 7,
+    "seconds": 0.533748132,
+    "program_seconds": 1.1255850289016962,
+    "max_error": 1.4654558798395244e-11,
+    "field_bytes_per_gpu": 16181465088
+  }
+]

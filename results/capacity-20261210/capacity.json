@@ -1,0 +1,160 @@
+[
+  {
+    "n": 1264,
+    "status": "fits",
+    "record": {
+      "backend": "mpi_cuda_tuning",
+      "n": 1264,
+      "steps": 1,
+      "lx": 1,
+      "ly": 1,
+      "lz": 1,
+      "dt": 0.00022856305193571881,
+      "time": 0.00022856305193571881,
+      "ranks": 2,
+      "gpus": 2,
+      "block_x": 64,
+      "depth": 64,
+      "device_total_bytes": 17071734784,
+      "device_free_before": 16795435008,
+      "field_bytes_per_gpu": 16181465088,
+      "nodes": 1,
+      "layout": "block",
+      "mode": "overlap",
+      "transport": "host",
+      "reduction": "device",
+      "seconds": 0.12577975,
+      "final_error": 2.9914633962521687e-13,
+      "max_error": 2.9914633962521687e-13,
+      "modal_error": 1.196992363582961e-16,
+      "verification_error": 0,
+      "verified": 0,
+      "dims": [
+        2,
+        1,
+        1
+      ]
+    }
+  },
+  {
+    "n": 1276,
+    "status": "fits",
+    "record": {
+      "backend": "mpi_cuda_tuning",
+      "n": 1276,
+      "steps": 1,
+      "lx": 1,
+      "ly": 1,
+      "lz": 1,
+      "dt": 0.00022641187027044147,
+      "time": 0.00022641187027044147,
+      "ranks": 2,
+      "gpus": 2,
+      "block_x": 64,
+      "depth": 64,
+      "device_total_bytes": 17071734784,
+      "device_free_before": 16795435008,
+      "field_bytes_per_gpu": 16646471424,
+      "nodes": 1,
+      "layout": "block",
+      "mode": "overlap",
+      "transport": "host",
+      "reduction": "device",
+      "seconds": 0.122931947,
+      "final_error": 2.8806320085835247e-13,
+      "max_error": 2.8806320085835247e-13,
+      "modal_error": 1.2364346423941933e-16,
+      "verification_error": 0,
+      "verified": 0,
+      "dims": [
+        2,
+        1,
+        1
+      ]
+    }
+  },
+  {
+    "n": 1277,
+    "status": "fits",
+    "record": {
+      "backend": "mpi_cuda_tuning",
+      "n": 1277,
+      "steps": 1,
+      "lx": 1,
+      "ly": 1,
+      "lz": 1,
+      "dt": 0.00022623443150063702,
+      "time": 0.00022623443150063702,
+      "ranks": 2,
+      "gpus": 2,
+      "block_x": 64,
+      "depth": 64,
+      "device_total_bytes": 17071734784,
+      "device_free_before": 16795435008,
+      "field_bytes_per_gpu": 16698664960,
+      "nodes": 1,
+      "layout": "block",
+      "mode": "overlap",
+      "transport": "host",
+      "reduction": "device",
+      "seconds": 0.123591433,
+      "final_error": 2.871198646224494e-13,
+      "max_error": 2.871198646224494e-13,
+      "modal_error": 1.5339315769137104e-16,
+      "verification_error": 0,
+      "verified": 0,
+      "dims": [
+        2,
+        1,
+        1
+      ]
+    }
+  },
+  {
+    "n": 1278,
+    "status": "fits",
+    "record": {
+      "backend": "mpi_cuda_tuning",
+      "n": 1278,
+      "steps": 1,
+      "lx": 1,
+      "ly": 1,
+      "lz": 1,
+      "dt": 0.00022605727063023718,
+      "time": 0.00022605727063023718,
+      "ranks": 2,
+      "gpus": 2,
+      "block_x": 64,
+      "depth": 64,
+      "device_total_bytes": 17071734784,
+      "device_free_before": 16795435008,
+      "field_bytes_per_gpu": 16724828160,
+      "nodes": 1,
+      "layout": "block",
+      "mode": "overlap",
+      "transport": "host",
+      "reduction": "device",
+      "seconds": 0.121769198,
+      "final_error": 2.86206920802832e-13,
+      "max_error": 2.86206920802832e-13,
+      "modal_error": 1.529536685211473e-16,
+      "verification_error": 0,
+      "verified": 0,
+      "dims": [
+        2,
+        1,
+        1
+      ]
+    }
+  },
+  {
+    "n": 1279,
+    "status": "out_of_memory",
+    "returncode": 1
+  },
+  {
+    "n": 1280,
+    "status": "out_of_memory",
+    "returncode": 1
+  }
+]

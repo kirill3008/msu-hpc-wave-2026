@@ -1,0 +1,55 @@
+{
+  "grids": [
+    1000,
+    1264
+  ],
+  "rounds": 3,
+  "warmups": 1,
+  "configs": [
+    [
+      "serial",
+      1,
+      1
+    ],
+    [
+      "omp",
+      1,
+      20
+    ],
+    [
+      "omp",
+      1,
+      160
+    ],
+    [
+      "mpi",
+      20,
+      1
+    ],
+    [
+      "hybrid",
+      2,
+      10
+    ],
+    [
+      "hybrid",
+      20,
+      8
+    ],
+    [
+      "cuda",
+      1,
+      1
+    ],
+    [
+      "cuda",
+      2,
+      1
+    ]
+  ],
+  "steps": {
+    "1000": 18,
+    "1264": 7
+  },
+  "notes": "1264 is a two-GPU capacity test with two time layers: 1 GPU is omitted due to memory capacity. Speedup baseline is separately compiled serial without OpenMP or MPI. program_seconds includes setup/cleanup/MPI; seconds is solution wall time."
+}

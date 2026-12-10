@@ -1,0 +1,286 @@
+{
+  "records": 93,
+  "measured_records": 45,
+  "protocol": {
+    "grids": [
+      1000,
+      1264
+    ],
+    "rounds": 3,
+    "warmups": 1,
+    "configs": [
+      [
+        "serial",
+        1,
+        1
+      ],
+      [
+        "omp",
+        1,
+        20
+      ],
+      [
+        "omp",
+        1,
+        160
+      ],
+      [
+        "mpi",
+        20,
+        1
+      ],
+      [
+        "hybrid",
+        2,
+        10
+      ],
+      [
+        "hybrid",
+        20,
+        8
+      ],
+      [
+        "cuda",
+        1,
+        1
+      ],
+      [
+        "cuda",
+        2,
+        1
+      ]
+    ],
+    "steps": {
+      "1000": 18,
+      "1264": 7
+    },
+    "notes": "1264 is a two-GPU capacity test with two time layers: 1 GPU is omitted due to memory capacity. Speedup baseline is separately compiled serial without OpenMP or MPI. program_seconds includes setup/cleanup/MPI; seconds is solution wall time."
+  },
+  "summary": [
+    {
+      "n": 1000,
+      "kind": "cuda",
+      "processes": 1,
+      "threads": 1,
+      "steps": 18,
+      "samples": 3,
+      "seconds": 1.323757492,
+      "program_seconds": 1.8377489298582077,
+      "speedup": 135.8501876830171,
+      "min_seconds": 1.317830431,
+      "max_seconds": 1.326010912,
+      "max_error": 2.475220124832099e-10,
+      "modal_error": 5.234513207723938e-15
+    },
+    {
+      "n": 1000,
+      "kind": "cuda",
+      "processes": 2,
+      "threads": 1,
+      "steps": 18,
+      "samples": 3,
+      "seconds": 0.660610489,
+      "program_seconds": 1.308120097965002,
+      "speedup": 272.2219927316352,
+      "min_seconds": 0.660534266,
+      "max_seconds": 0.6606769809999999,
+      "max_error": 2.475220124832099e-10,
+      "modal_error": 5.234513207723938e-15
+    },
+    {
+      "n": 1000,
+      "kind": "hybrid",
+      "processes": 2,
+      "threads": 10,
+      "steps": 18,
+      "samples": 3,
+      "seconds": 8.639724349,
+      "program_seconds": 9.321254445239902,
+      "speedup": 20.814634410855323,
+      "min_seconds": 8.631151236000001,
+      "max_seconds": 8.661690063,
+      "max_error": 2.475220124832099e-10,
+      "modal_error": 5.234513207723938e-15
+    },
+    {
+      "n": 1000,
+      "kind": "hybrid",
+      "processes": 20,
+      "threads": 8,
+      "steps": 18,
+      "samples": 3,
+      "seconds": 8.470894954,
+      "program_seconds": 9.625657994300127,
+      "speedup": 21.229481030228342,
+      "min_seconds": 8.463704301,
+      "max_seconds": 8.517157615,
+      "max_error": 2.475220124832099e-10,
+      "modal_error": 5.234513207723938e-15
+    },
+    {
+      "n": 1000,
+      "kind": "mpi",
+      "processes": 20,
+      "threads": 1,
+      "steps": 18,
+      "samples": 3,
+      "seconds": 8.21722993,
+      "program_seconds": 9.294526951387525,
+      "speedup": 21.884832877616702,
+      "min_seconds": 8.216822135,
+      "max_seconds": 8.349343362,
+      "max_error": 2.475220124832099e-10,
+      "modal_error": 5.234513207723938e-15
+    },
+    {
+      "n": 1000,
+      "kind": "omp",
+      "processes": 1,
+      "threads": 20,
+      "steps": 18,
+      "samples": 3,
+      "seconds": 8.840091561,
+      "program_seconds": 9.263584339991212,
+      "speedup": 20.342855330636095,
+      "min_seconds": 8.570877881,
+      "max_seconds": 9.267642674,
+      "max_error": 2.475220124832099e-10,
+      "modal_error": 5.234513207723938e-15
+    },
+    {
+      "n": 1000,
+      "kind": "omp",
+      "processes": 1,
+      "threads": 160,
+      "steps": 18,
+      "samples": 3,
+      "seconds": 8.356763096,
+      "program_seconds": 8.833255983889103,
+      "speedup": 21.519421056829728,
+      "min_seconds": 8.329908254,
+      "max_seconds": 8.6980205,
+      "max_error": 2.475220124832099e-10,
+      "modal_error": 5.234513207723938e-15
+    },
+    {
+      "n": 1000,
+      "kind": "serial",
+      "processes": 1,
+      "threads": 1,
+      "steps": 18,
+      "samples": 3,
+      "seconds": 179.832703735,
+      "program_seconds": 181.44145855680108,
+      "speedup": 1.0,
+      "min_seconds": 179.646172843,
+      "max_seconds": 179.884702653,
+      "max_error": 2.475220124832099e-10,
+      "modal_error": 5.234513207723938e-15
+    },
+    {
+      "n": 1264,
+      "kind": "cuda",
+      "processes": 2,
+      "threads": 1,
+      "steps": 7,
+      "samples": 3,
+      "seconds": 0.54065883,
+      "program_seconds": 1.1341658141463995,
+      "speedup": 249.36994633195945,
+      "min_seconds": 0.540454839,
+      "max_seconds": 0.541388509,
+      "max_error": 1.4654558798395244e-11,
+      "modal_error": 1.4670270023106216e-15
+    },
+    {
+      "n": 1264,
+      "kind": "hybrid",
+      "processes": 2,
+      "threads": 10,
+      "steps": 7,
+      "samples": 3,
+      "seconds": 6.983651898,
+      "program_seconds": 8.000161811709404,
+      "speedup": 19.305667778145033,
+      "min_seconds": 6.979341799,
+      "max_seconds": 7.231976202,
+      "max_error": 1.4654558798395244e-11,
+      "modal_error": 1.4670270023106216e-15
+    },
+    {
+      "n": 1264,
+      "kind": "hybrid",
+      "processes": 20,
+      "threads": 8,
+      "steps": 7,
+      "samples": 3,
+      "seconds": 6.784105995,
+      "program_seconds": 8.369645647704601,
+      "speedup": 19.873519594235056,
+      "min_seconds": 6.783870776,
+      "max_seconds": 6.93969479,
+      "max_error": 1.4654558798395244e-11,
+      "modal_error": 1.4670270023106216e-15
+    },
+    {
+      "n": 1264,
+      "kind": "mpi",
+      "processes": 20,
+      "threads": 1,
+      "steps": 7,
+      "samples": 3,
+      "seconds": 6.840699428,
+      "program_seconds": 8.340182814747095,
+      "speedup": 19.709105017704047,
+      "min_seconds": 6.8371068170000004,
+      "max_seconds": 6.843816265,
+      "max_error": 1.4654558798395244e-11,
+      "modal_error": 1.4670270023106216e-15
+    },
+    {
+      "n": 1264,
+      "kind": "omp",
+      "processes": 1,
+      "threads": 20,
+      "steps": 7,
+      "samples": 3,
+      "seconds": 6.888765346,
+      "program_seconds": 7.763886988162994,
+      "speedup": 19.571586002604423,
+      "min_seconds": 6.882346876,
+      "max_seconds": 6.892632662,
+      "max_error": 1.4654558798395244e-11,
+      "modal_error": 1.4670270023106216e-15
+    },
+    {
+      "n": 1264,
+      "kind": "omp",
+      "processes": 1,
+      "threads": 160,
+      "steps": 7,
+      "samples": 3,
+      "seconds": 6.565904406,
+      "program_seconds": 7.549811406061053,
+      "speedup": 20.53396685120731,
+      "min_seconds": 6.56568354,
+      "max_seconds": 6.964174586,
+      "max_error": 1.4654558798395244e-11,
+      "modal_error": 1.4670270023106216e-15
+    },
+    {
+      "n": 1264,
+      "kind": "serial",
+      "processes": 1,
+      "threads": 1,
+      "steps": 7,
+      "samples": 3,
+      "seconds": 134.824063421,
+      "program_seconds": 138.0730291735381,
+      "speedup": 1.0,
+      "min_seconds": 134.775220032,
+      "max_seconds": 134.837089944,
+      "max_error": 1.4654558798395244e-11,
+      "modal_error": 1.4670270023106216e-15
+    }
+  ]
+}

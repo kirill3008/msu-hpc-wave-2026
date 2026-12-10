@@ -1,0 +1,746 @@
+[
+  {
+    "id": 1,
+    "kind": "serial",
+    "n": 19,
+    "processes": 1,
+    "threads": 1,
+    "cpu_count": 1
+  },
+  {
+    "id": 2,
+    "kind": "omp",
+    "n": 19,
+    "processes": 1,
+    "threads": 4,
+    "cpu_count": 4
+  },
+  {
+    "id": 3,
+    "kind": "mpi",
+    "n": 19,
+    "processes": 4,
+    "threads": 1,
+    "cpu_count": 4
+  },
+  {
+    "id": 4,
+    "kind": "hybrid",
+    "n": 19,
+    "processes": 4,
+    "threads": 2,
+    "cpu_count": 8
+  },
+  {
+    "id": 5,
+    "kind": "cuda",
+    "n": 5,
+    "processes": 1,
+    "threads": 1,
+    "cpu_count": 1
+  },
+  {
+    "id": 6,
+    "kind": "cuda",
+    "n": 19,
+    "processes": 1,
+    "threads": 1,
+    "cpu_count": 1
+  },
+  {
+    "id": 7,
+    "kind": "cuda",
+    "n": 65,
+    "processes": 1,
+    "threads": 1,
+    "cpu_count": 1
+  },
+  {
+    "id": 8,
+    "kind": "cuda",
+    "n": 5,
+    "processes": 2,
+    "threads": 1,
+    "cpu_count": 2
+  },
+  {
+    "id": 9,
+    "kind": "cuda",
+    "n": 19,
+    "processes": 2,
+    "threads": 1,
+    "cpu_count": 2
+  },
+  {
+    "id": 10,
+    "kind": "cuda",
+    "n": 65,
+    "processes": 2,
+    "threads": 1,
+    "cpu_count": 2
+  },
+  {
+    "id": 11,
+    "kind": "cuda",
+    "n": 5,
+    "processes": 1,
+    "threads": 1,
+    "cpu_count": 1
+  },
+  {
+    "id": 12,
+    "kind": "cuda",
+    "n": 19,
+    "processes": 1,
+    "threads": 1,
+    "cpu_count": 1
+  },
+  {
+    "id": 13,
+    "kind": "cuda",
+    "n": 65,
+    "processes": 1,
+    "threads": 1,
+    "cpu_count": 1
+  },
+  {
+    "id": 14,
+    "kind": "cuda",
+    "n": 5,
+    "processes": 2,
+    "threads": 1,
+    "cpu_count": 2
+  },
+  {
+    "id": 15,
+    "kind": "cuda",
+    "n": 19,
+    "processes": 2,
+    "threads": 1,
+    "cpu_count": 2
+  },
+  {
+    "id": 16,
+    "kind": "cuda",
+    "n": 65,
+    "processes": 2,
+    "threads": 1,
+    "cpu_count": 2
+  },
+  {
+    "id": 17,
+    "kind": "serial",
+    "n": 65,
+    "processes": 1,
+    "threads": 1,
+    "cpu_count": 1
+  },
+  {
+    "id": 18,
+    "kind": "omp",
+    "n": 65,
+    "processes": 1,
+    "threads": 20,
+    "cpu_count": 20
+  },
+  {
+    "id": 19,
+    "kind": "omp",
+    "n": 65,
+    "processes": 1,
+    "threads": 160,
+    "cpu_count": 160
+  },
+  {
+    "id": 20,
+    "kind": "mpi",
+    "n": 65,
+    "processes": 20,
+    "threads": 1,
+    "cpu_count": 20
+  },
+  {
+    "id": 21,
+    "kind": "hybrid",
+    "n": 65,
+    "processes": 2,
+    "threads": 10,
+    "cpu_count": 20
+  },
+  {
+    "id": 22,
+    "kind": "hybrid",
+    "n": 65,
+    "processes": 20,
+    "threads": 8,
+    "cpu_count": 160
+  },
+  {
+    "id": 23,
+    "kind": "cuda",
+    "n": 65,
+    "processes": 1,
+    "threads": 1,
+    "cpu_count": 1
+  },
+  {
+    "id": 24,
+    "kind": "cuda",
+    "n": 65,
+    "processes": 2,
+    "threads": 1,
+    "cpu_count": 2
+  },
+  {
+    "id": 25,
+    "kind": "cuda",
+    "n": 65,
+    "processes": 2,
+    "threads": 1,
+    "cpu_count": 2
+  },
+  {
+    "id": 26,
+    "kind": "serial",
+    "n": 1000,
+    "processes": 1,
+    "threads": 1,
+    "cpu_count": 1
+  },
+  {
+    "id": 27,
+    "kind": "omp",
+    "n": 1000,
+    "processes": 1,
+    "threads": 20,
+    "cpu_count": 20
+  },
+  {
+    "id": 28,
+    "kind": "cuda",
+    "n": 1000,
+    "processes": 2,
+    "threads": 1,
+    "cpu_count": 2
+  },
+  {
+    "id": 29,
+    "kind": "mpi",
+    "n": 1000,
+    "processes": 20,
+    "threads": 1,
+    "cpu_count": 20
+  },
+  {
+    "id": 30,
+    "kind": "omp",
+    "n": 1000,
+    "processes": 1,
+    "threads": 160,
+    "cpu_count": 160
+  },
+  {
+    "id": 31,
+    "kind": "hybrid",
+    "n": 1000,
+    "processes": 20,
+    "threads": 8,
+    "cpu_count": 160
+  },
+  {
+    "id": 32,
+    "kind": "cuda",
+    "n": 1000,
+    "processes": 1,
+    "threads": 1,
+    "cpu_count": 1
+  },
+  {
+    "id": 33,
+    "kind": "hybrid",
+    "n": 1000,
+    "processes": 2,
+    "threads": 10,
+    "cpu_count": 20
+  },
+  {
+    "id": 34,
+    "kind": "mpi",
+    "n": 1000,
+    "processes": 20,
+    "threads": 1,
+    "cpu_count": 20
+  },
+  {
+    "id": 35,
+    "kind": "cuda",
+    "n": 1000,
+    "processes": 1,
+    "threads": 1,
+    "cpu_count": 1
+  },
+  {
+    "id": 36,
+    "kind": "cuda",
+    "n": 1000,
+    "processes": 2,
+    "threads": 1,
+    "cpu_count": 2
+  },
+  {
+    "id": 37,
+    "kind": "omp",
+    "n": 1000,
+    "processes": 1,
+    "threads": 160,
+    "cpu_count": 160
+  },
+  {
+    "id": 38,
+    "kind": "omp",
+    "n": 1000,
+    "processes": 1,
+    "threads": 20,
+    "cpu_count": 20
+  },
+  {
+    "id": 39,
+    "kind": "serial",
+    "n": 1000,
+    "processes": 1,
+    "threads": 1,
+    "cpu_count": 1
+  },
+  {
+    "id": 40,
+    "kind": "hybrid",
+    "n": 1000,
+    "processes": 2,
+    "threads": 10,
+    "cpu_count": 20
+  },
+  {
+    "id": 41,
+    "kind": "hybrid",
+    "n": 1000,
+    "processes": 20,
+    "threads": 8,
+    "cpu_count": 160
+  },
+  {
+    "id": 42,
+    "kind": "mpi",
+    "n": 1000,
+    "processes": 20,
+    "threads": 1,
+    "cpu_count": 20
+  },
+  {
+    "id": 43,
+    "kind": "hybrid",
+    "n": 1000,
+    "processes": 20,
+    "threads": 8,
+    "cpu_count": 160
+  },
+  {
+    "id": 44,
+    "kind": "omp",
+    "n": 1000,
+    "processes": 1,
+    "threads": 20,
+    "cpu_count": 20
+  },
+  {
+    "id": 45,
+    "kind": "serial",
+    "n": 1000,
+    "processes": 1,
+    "threads": 1,
+    "cpu_count": 1
+  },
+  {
+    "id": 46,
+    "kind": "cuda",
+    "n": 1000,
+    "processes": 2,
+    "threads": 1,
+    "cpu_count": 2
+  },
+  {
+    "id": 47,
+    "kind": "hybrid",
+    "n": 1000,
+    "processes": 2,
+    "threads": 10,
+    "cpu_count": 20
+  },
+  {
+    "id": 48,
+    "kind": "cuda",
+    "n": 1000,
+    "processes": 1,
+    "threads": 1,
+    "cpu_count": 1
+  },
+  {
+    "id": 49,
+    "kind": "omp",
+    "n": 1000,
+    "processes": 1,
+    "threads": 160,
+    "cpu_count": 160
+  },
+  {
+    "id": 50,
+    "kind": "omp",
+    "n": 1000,
+    "processes": 1,
+    "threads": 160,
+    "cpu_count": 160
+  },
+  {
+    "id": 51,
+    "kind": "cuda",
+    "n": 1000,
+    "processes": 1,
+    "threads": 1,
+    "cpu_count": 1
+  },
+  {
+    "id": 52,
+    "kind": "hybrid",
+    "n": 1000,
+    "processes": 20,
+    "threads": 8,
+    "cpu_count": 160
+  },
+  {
+    "id": 53,
+    "kind": "serial",
+    "n": 1000,
+    "processes": 1,
+    "threads": 1,
+    "cpu_count": 1
+  },
+  {
+    "id": 54,
+    "kind": "cuda",
+    "n": 1000,
+    "processes": 2,
+    "threads": 1,
+    "cpu_count": 2
+  },
+  {
+    "id": 55,
+    "kind": "hybrid",
+    "n": 1000,
+    "processes": 2,
+    "threads": 10,
+    "cpu_count": 20
+  },
+  {
+    "id": 56,
+    "kind": "omp",
+    "n": 1000,
+    "processes": 1,
+    "threads": 20,
+    "cpu_count": 20
+  },
+  {
+    "id": 57,
+    "kind": "mpi",
+    "n": 1000,
+    "processes": 20,
+    "threads": 1,
+    "cpu_count": 20
+  },
+  {
+    "id": 58,
+    "kind": "cuda",
+    "n": 1000,
+    "processes": 2,
+    "threads": 1,
+    "cpu_count": 2
+  },
+  {
+    "id": 59,
+    "kind": "cuda",
+    "n": 1000,
+    "processes": 2,
+    "threads": 1,
+    "cpu_count": 2
+  },
+  {
+    "id": 60,
+    "kind": "cuda",
+    "n": 1000,
+    "processes": 2,
+    "threads": 1,
+    "cpu_count": 2
+  },
+  {
+    "id": 61,
+    "kind": "cuda",
+    "n": 1000,
+    "processes": 2,
+    "threads": 1,
+    "cpu_count": 2
+  },
+  {
+    "id": 62,
+    "kind": "hybrid",
+    "n": 1264,
+    "processes": 2,
+    "threads": 10,
+    "cpu_count": 20
+  },
+  {
+    "id": 63,
+    "kind": "serial",
+    "n": 1264,
+    "processes": 1,
+    "threads": 1,
+    "cpu_count": 1
+  },
+  {
+    "id": 64,
+    "kind": "hybrid",
+    "n": 1264,
+    "processes": 20,
+    "threads": 8,
+    "cpu_count": 160
+  },
+  {
+    "id": 65,
+    "kind": "cuda",
+    "n": 1264,
+    "processes": 2,
+    "threads": 1,
+    "cpu_count": 2
+  },
+  {
+    "id": 66,
+    "kind": "omp",
+    "n": 1264,
+    "processes": 1,
+    "threads": 20,
+    "cpu_count": 20
+  },
+  {
+    "id": 67,
+    "kind": "omp",
+    "n": 1264,
+    "processes": 1,
+    "threads": 160,
+    "cpu_count": 160
+  },
+  {
+    "id": 68,
+    "kind": "mpi",
+    "n": 1264,
+    "processes": 20,
+    "threads": 1,
+    "cpu_count": 20
+  },
+  {
+    "id": 69,
+    "kind": "serial",
+    "n": 1264,
+    "processes": 1,
+    "threads": 1,
+    "cpu_count": 1
+  },
+  {
+    "id": 70,
+    "kind": "hybrid",
+    "n": 1264,
+    "processes": 20,
+    "threads": 8,
+    "cpu_count": 160
+  },
+  {
+    "id": 71,
+    "kind": "mpi",
+    "n": 1264,
+    "processes": 20,
+    "threads": 1,
+    "cpu_count": 20
+  },
+  {
+    "id": 72,
+    "kind": "hybrid",
+    "n": 1264,
+    "processes": 2,
+    "threads": 10,
+    "cpu_count": 20
+  },
+  {
+    "id": 73,
+    "kind": "omp",
+    "n": 1264,
+    "processes": 1,
+    "threads": 160,
+    "cpu_count": 160
+  },
+  {
+    "id": 74,
+    "kind": "omp",
+    "n": 1264,
+    "processes": 1,
+    "threads": 20,
+    "cpu_count": 20
+  },
+  {
+    "id": 75,
+    "kind": "cuda",
+    "n": 1264,
+    "processes": 2,
+    "threads": 1,
+    "cpu_count": 2
+  },
+  {
+    "id": 76,
+    "kind": "hybrid",
+    "n": 1264,
+    "processes": 20,
+    "threads": 8,
+    "cpu_count": 160
+  },
+  {
+    "id": 77,
+    "kind": "cuda",
+    "n": 1264,
+    "processes": 2,
+    "threads": 1,
+    "cpu_count": 2
+  },
+  {
+    "id": 78,
+    "kind": "omp",
+    "n": 1264,
+    "processes": 1,
+    "threads": 20,
+    "cpu_count": 20
+  },
+  {
+    "id": 79,
+    "kind": "omp",
+    "n": 1264,
+    "processes": 1,
+    "threads": 160,
+    "cpu_count": 160
+  },
+  {
+    "id": 80,
+    "kind": "serial",
+    "n": 1264,
+    "processes": 1,
+    "threads": 1,
+    "cpu_count": 1
+  },
+  {
+    "id": 81,
+    "kind": "mpi",
+    "n": 1264,
+    "processes": 20,
+    "threads": 1,
+    "cpu_count": 20
+  },
+  {
+    "id": 82,
+    "kind": "hybrid",
+    "n": 1264,
+    "processes": 2,
+    "threads": 10,
+    "cpu_count": 20
+  },
+  {
+    "id": 83,
+    "kind": "cuda",
+    "n": 1264,
+    "processes": 2,
+    "threads": 1,
+    "cpu_count": 2
+  },
+  {
+    "id": 84,
+    "kind": "omp",
+    "n": 1264,
+    "processes": 1,
+    "threads": 160,
+    "cpu_count": 160
+  },
+  {
+    "id": 85,
+    "kind": "omp",
+    "n": 1264,
+    "processes": 1,
+    "threads": 20,
+    "cpu_count": 20
+  },
+  {
+    "id": 86,
+    "kind": "mpi",
+    "n": 1264,
+    "processes": 20,
+    "threads": 1,
+    "cpu_count": 20
+  },
+  {
+    "id": 87,
+    "kind": "serial",
+    "n": 1264,
+    "processes": 1,
+    "threads": 1,
+    "cpu_count": 1
+  },
+  {
+    "id": 88,
+    "kind": "hybrid",
+    "n": 1264,
+    "processes": 20,
+    "threads": 8,
+    "cpu_count": 160
+  },
+  {
+    "id": 89,
+    "kind": "hybrid",
+    "n": 1264,
+    "processes": 2,
+    "threads": 10,
+    "cpu_count": 20
+  },
+  {
+    "id": 90,
+    "kind": "cuda",
+    "n": 1264,
+    "processes": 2,
+    "threads": 1,
+    "cpu_count": 2
+  },
+  {
+    "id": 91,
+    "kind": "cuda",
+    "n": 1264,
+    "processes": 2,
+    "threads": 1,
+    "cpu_count": 2
+  },
+  {
+    "id": 92,
+    "kind": "cuda",
+    "n": 1264,
+    "processes": 2,
+    "threads": 1,
+    "cpu_count": 2
+  },
+  {
+    "id": 93,
+    "kind": "cuda",
+    "n": 1264,
+    "processes": 2,
+    "threads": 1,
+    "cpu_count": 2
+  }
+]

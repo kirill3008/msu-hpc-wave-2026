@@ -1,0 +1,9 @@
+PASS: two layers, asymmetric fields, 7 steps, both blocks, 3 modes
+
+STDERR
+
+========= CUDA-MEMCHECK
+PASS: two layers, asymmetric fields, 7 steps, both blocks, 3 modes
+========= ERROR SUMMARY: 0 errors
+
+STDERR

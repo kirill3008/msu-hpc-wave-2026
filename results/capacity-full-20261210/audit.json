@@ -1,0 +1,50 @@
+{
+  "status": "PASS",
+  "records": 93,
+  "groups": 15,
+  "measured_records": 45,
+  "max_modal_error": 5.234513207723938e-15,
+  "placements_checked": 93,
+  "full_node_layouts": [
+    [
+      "cuda",
+      1,
+      1
+    ],
+    [
+      "cuda",
+      2,
+      1
+    ],
+    [
+      "hybrid",
+      2,
+      10
+    ],
+    [
+      "hybrid",
+      20,
+      8
+    ],
+    [
+      "mpi",
+      20,
+      1
+    ],
+    [
+      "omp",
+      1,
+      20
+    ],
+    [
+      "omp",
+      1,
+      160
+    ],
+    [
+      "serial",
+      1,
+      1
+    ]
+  ]
+}

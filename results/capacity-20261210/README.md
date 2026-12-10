@@ -44,6 +44,6 @@ GPU-контекст уже вычтен из device_free_before; округле
 Подготовлена полная серия на тех же n/K:
 `scripts/benchmark-capacity-full.py`, `polus-capacity-full.lsf`,
 `summarize-capacity-full.py`. Она включает serial, OMP20/160, MPI20,
-hybrid20×8 и CUDA1/2 (1264³ только CUDA2). Эта CPU/GPU-серия пока не запускалась.
+hybrid20×8 и CUDA1/2 (1264³ только CUDA2). Эта CPU/GPU-серия затем завершена; результаты находятся в ../capacity-full-20261210/.
 Новые GPU-времена нельзя делить на старые CPU-базы от других n/K.
 Старые 864³/1088³ измерения сохраняются как отдельная серия.

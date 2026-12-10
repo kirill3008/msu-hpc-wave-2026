@@ -14,12 +14,12 @@ CUDA (на Polus CUDA 10.2 и module load OpenMPI/4.0.0):
   make -B cuda ARCH=sm_35 HOST_COMP=mpicc NVCC=/usr/local/cuda-10.2/bin/nvcc
 
 Примеры внутри выделенного узла:
-  ./bin/wave_serial --n 864 --steps 15
-  OMP_NUM_THREADS=20 OMP_PROC_BIND=true OMP_PLACES=cores ./bin/wave_omp --n 864 --steps 15
-  mpirun -np 20 ./bin/wave_mpi --n 864 --steps 15
-  OMP_NUM_THREADS=8 mpirun -np 20 ./bin/wave_hybrid --n 864 --steps 15
-  mpirun -np 2 ./bin/wave_cuda --n 864 --steps 15 --block-x 32 --transport host --mode overlap --verify 1
-Для 1088³: --n 1088 --steps 7 --block-x 64, не менее 2 GPU.
+  ./bin/wave_serial --n 1000 --steps 18
+  OMP_NUM_THREADS=20 OMP_PROC_BIND=true OMP_PLACES=cores ./bin/wave_omp --n 1000 --steps 18
+  mpirun -np 20 ./bin/wave_mpi --n 1000 --steps 18
+  OMP_NUM_THREADS=8 mpirun -np 20 ./bin/wave_hybrid --n 1000 --steps 18
+  mpirun -np 2 ./bin/wave_cuda --n 1000 --steps 18 --block-x 64 --transport host --mode overlap --verify 1
+Для 1264³: --n 1264 --steps 7 --block-x 64, не менее 2 GPU.
 Раскладку процессов/потоков итоговых измерений задаёт scripts/rank.py;
 для гибрида 20×8 требуется 20 ядер с включённым SMT8.
 
@@ -39,3 +39,6 @@ CUDA (на Polus CUDA 10.2 и module load OpenMPI/4.0.0):
 measurements.txt — краткий вывод времени и ошибки каждого запуска без отладки.
 results/ — исходные структурированные результаты, профили, сводки и протоколы.
 Даты/идентификаторы в этих файлах нужны для проверки происхождения данных.
+
+Итоговая серия на 1000³/1264³: scripts/polus-capacity-full.lsf.
+Таблицы: results/capacity-full-20261210/README.md.
